@@ -120,8 +120,12 @@
   --confirm-max: 560px;      /* Confirm panel, M8 (DESIGN.md 6.2) */
   --field-max: 400px;        /* Field width in forms (DESIGN.md 7.5) */
   --icon-size: 20px;         /* Icons, radios and checkboxes (DESIGN.md 5.5) */
+  --icon-size-sm: 16px;
+  --icon-size-lg: 28px;
+  --icon-stroke: 1.75;
   --control-height: 48px;    /* buttons and inputs */
   --tap-min: 44px;           /* minimum click area for links */
+  --otp-digit-height: 60px;  /* one box of the 6-digit code, V7 Verify email */
 
   --focus-ring: 0 0 0 3px #FFFFFF, 0 0 0 5px var(--color-primary);
 }

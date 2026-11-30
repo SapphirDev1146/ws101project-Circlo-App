@@ -50,10 +50,23 @@
         </div>
       </div>
 
-      <form class="toolbar" role="search" action="disaster-help.html" method="get" aria-label="Search needs" data-filter-form="needs-list">
+      <form class="toolbar toolbar--panel" role="search" action="disaster-help.html" method="get" aria-label="Search needs" data-filter-form="needs-list" data-filter-live>
+        <fieldset class="segmented toolbar__segmented">
+          <legend class="field__legend">Urgency</legend>
+          <div class="segmented__options">
+            <label class="segmented__option"><input class="segmented__input" type="radio" name="urgency" value="" checked>All <span class="segmented__count" data-filter-tally>6</span></label>
+            <label class="segmented__option segmented__option--high"><input class="segmented__input" type="radio" name="urgency" value="high" data-chip-label="High urgency"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#triangle-alert"></use></svg>High<span class="visually-hidden"> urgency</span> <span class="segmented__count" data-filter-tally>2</span></label>
+            <label class="segmented__option segmented__option--medium"><input class="segmented__input" type="radio" name="urgency" value="medium" data-chip-label="Medium urgency"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-alert"></use></svg>Medium<span class="visually-hidden"> urgency</span> <span class="segmented__count" data-filter-tally>2</span></label>
+            <label class="segmented__option segmented__option--low"><input class="segmented__input" type="radio" name="urgency" value="low" data-chip-label="Low urgency"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-down"></use></svg>Low<span class="visually-hidden"> urgency</span> <span class="segmented__count" data-filter-tally>2</span></label>
+          </div>
+        </fieldset>
         <div class="field toolbar__search">
           <label class="field__label" for="q">Search needs</label>
-          <input class="field__input" type="search" id="q" name="q" placeholder="e.g. Blankets">
+          <div class="search-input">
+            <svg class="icon search-input__icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#search"></use></svg>
+            <input class="field__input search-input__control" type="search" id="q" name="q" placeholder="e.g. Blankets">
+            <button class="search-input__clear" type="button" aria-label="Clear search" data-search-clear hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#x"></use></svg></button>
+          </div>
         </div>
         <div class="field toolbar__filter">
           <label class="field__label" for="type">Type</label>
@@ -63,15 +76,6 @@
             <option value="fire">Fire</option>
             <option value="typhoon">Typhoon</option>
             <option value="earthquake">Earthquake</option>
-          </select>
-        </div>
-        <div class="field toolbar__filter">
-          <label class="field__label" for="urgency">Urgency</label>
-          <select class="field__input" id="urgency" name="urgency">
-            <option value="">All urgency levels</option>
-            <option value="high">High urgency</option>
-            <option value="medium">Medium urgency</option>
-            <option value="low">Low urgency</option>
           </select>
         </div>
         <div class="field toolbar__filter">
@@ -90,50 +94,55 @@
 
       <h2 class="visually-hidden" id="needs-title">Open needs</h2>
       <p class="visually-hidden" role="status" data-filter-status="needs-list"></p>
-      <ul class="grid-needs" id="needs-list" aria-labelledby="needs-title" data-filter-list data-filter-noun="need">
-        <li data-type="flood" data-urgency="high" data-location="zone-3">
+      <div class="results-bar">
+        <p class="results-bar__count" data-filter-count="needs-list">6 needs</p>
+        <ul class="results-bar__chips" aria-label="Active filters" data-filter-chips="needs-list" data-icon-href="../assets/icons/icons.svg#x"></ul>
+        <button class="link" type="button" data-filter-clear="needs-list" hidden>Clear all</button>
+      </div>
+      <ul class="grid-needs" id="needs-list" data-sort="urgency" aria-labelledby="needs-title" data-filter-list data-filter-noun="need">
+        <li data-type="flood" data-urgency="high" data-date="2026-11-26" data-location="zone-3">
           <article class="need-card">
-            <span class="badge badge--danger">High urgency</span>
+            <span class="badge badge--danger"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#triangle-alert"></use></svg>High urgency</span>
             <h3 id="need-1">Food containers for evacuees</h3>
             <p class="need-card__details">Flood · 20 people affected · Needs 40 containers</p>
             <a class="btn btn--amber" href="offer-donation.html" aria-describedby="need-1">Offer help</a>
           </article>
         </li>
-        <li data-type="typhoon" data-urgency="high" data-location="zone-1">
+        <li data-type="typhoon" data-urgency="high" data-date="2026-11-27" data-location="zone-1">
           <article class="need-card">
-            <span class="badge badge--danger">High urgency</span>
+            <span class="badge badge--danger"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#triangle-alert"></use></svg>High urgency</span>
             <h3 id="need-2">Drinking water for 15 households</h3>
             <p class="need-card__details">Typhoon · 15 households affected · Needs 60 gallons</p>
             <a class="btn btn--amber" href="offer-donation.html" aria-describedby="need-2">Offer help</a>
           </article>
         </li>
-        <li data-type="fire" data-urgency="medium" data-location="zone-2">
+        <li data-type="fire" data-urgency="medium" data-date="2026-11-24" data-location="zone-2">
           <article class="need-card">
-            <span class="badge badge--warning">Medium urgency</span>
+            <span class="badge badge--warning"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-alert"></use></svg>Medium urgency</span>
             <h3 id="need-3">Blankets for a family of 8</h3>
             <p class="need-card__details">Fire · 8 people affected · Needs 10 blankets</p>
             <a class="btn btn--amber" href="offer-donation.html" aria-describedby="need-3">Offer help</a>
           </article>
         </li>
-        <li data-type="flood" data-urgency="medium" data-location="zone-3">
+        <li data-type="flood" data-urgency="medium" data-date="2026-11-25" data-location="zone-3">
           <article class="need-card">
-            <span class="badge badge--warning">Medium urgency</span>
+            <span class="badge badge--warning"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-alert"></use></svg>Medium urgency</span>
             <h3 id="need-4">Hygiene kits for the evacuation center</h3>
             <p class="need-card__details">Flood · 30 people affected · Needs 30 hygiene kits</p>
             <a class="btn btn--amber" href="offer-donation.html" aria-describedby="need-4">Offer help</a>
           </article>
         </li>
-        <li data-type="flood" data-urgency="low" data-location="zone-4">
+        <li data-type="flood" data-urgency="low" data-date="2026-11-21" data-location="zone-4">
           <article class="need-card">
-            <span class="badge badge--neutral">Low urgency</span>
+            <span class="badge badge--neutral"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-down"></use></svg>Low urgency</span>
             <h3 id="need-5">School supplies for children</h3>
             <p class="need-card__details">Flood · 12 children affected · Needs 12 school kits</p>
             <a class="btn btn--amber" href="offer-donation.html" aria-describedby="need-5">Offer help</a>
           </article>
         </li>
-        <li data-type="fire" data-urgency="low" data-location="zone-5">
+        <li data-type="fire" data-urgency="low" data-date="2026-11-22" data-location="zone-5">
           <article class="need-card">
-            <span class="badge badge--neutral">Low urgency</span>
+            <span class="badge badge--neutral"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-down"></use></svg>Low urgency</span>
             <h3 id="need-6">Mattresses for a family of 5</h3>
             <p class="need-card__details">Fire · 5 people affected · Needs 3 mattresses</p>
             <a class="btn btn--amber" href="offer-donation.html" aria-describedby="need-6">Offer help</a>
@@ -142,7 +151,9 @@
       </ul>
 
       <div class="empty-state" data-filter-empty="needs-list" hidden>
-        <p class="lead">No needs match your search.</p>
+        <span class="empty-state__icon"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#search-x"></use></svg></span>
+        <h2 class="empty-state__title">No needs match your search</h2>
+        <p class="empty-state__text">Try another word, or pick a different urgency or place.</p>
         <a class="btn btn--secondary" href="disaster-help.html">Clear filters</a>
       </div>
 

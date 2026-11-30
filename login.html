@@ -51,14 +51,27 @@
           </div>
         </div>
 
+        <!-- Backend: when the password is right but the email isn't verified yet, show this
+             banner (remove "hidden" or send ?done=unverified), or send the member straight to
+             verify_email with ?done=unverified. -->
+        <div class="alert" role="status" data-flash="unverified" hidden>
+          <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6h.01"/></svg>
+          <div class="alert__body">
+            <p class="alert__title">Verify your email to log in.</p>
+            <p>We sent a 6-digit code when you signed up.</p>
+            <a class="link" href="verify_email.html?done=unverified">Enter your code <span class="link__arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+
         <div class="alert" role="note">
           <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6h.01"/></svg>
-          <p>Demo: log in with admin@circlo.test to see the admin pages. Any other email opens the member pages. Any password works.</p>
+          <p>Demo: log in with admin@circlo.test to see the admin pages, or unverified@circlo.test to see an account that still needs its email code. Any other email opens the member pages. Any password works.</p>
         </div>
 
         <form class="auth-card__form" action="login.html" method="post" data-validate
               data-demo-next="member/home.html"
-              data-demo-admin-email="admin@circlo.test" data-demo-admin-next="admin/index.html">
+              data-demo-admin-email="admin@circlo.test" data-demo-admin-next="admin/index.html"
+              data-demo-unverified-email="unverified@circlo.test" data-demo-unverified-next="login.html?done=unverified">
           <div class="field">
             <label class="field__label" for="email">Email (required)</label>
             <input class="field__input" type="email" id="email" name="email" required
@@ -131,6 +144,7 @@
     </div>
   </footer>
 
+  <script src="js/flash.js"></script>
   <script src="js/form-validate.js"></script>
 </body>
 </html>

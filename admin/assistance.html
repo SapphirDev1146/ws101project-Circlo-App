@@ -102,10 +102,23 @@
         <p>Status saved.</p>
       </div>
 
-      <form class="toolbar" role="search" method="get" aria-label="Search requests" data-filter-form="assist-rows">
+      <form class="toolbar toolbar--panel" role="search" method="get" aria-label="Search requests" data-filter-form="assist-rows" data-filter-live>
+        <fieldset class="segmented toolbar__segmented">
+          <legend class="field__legend">Urgency</legend>
+          <div class="segmented__options">
+            <label class="segmented__option"><input class="segmented__input" type="radio" name="urgency" value="" checked>All <span class="segmented__count" data-filter-tally>5</span></label>
+            <label class="segmented__option segmented__option--high"><input class="segmented__input" type="radio" name="urgency" value="high" data-chip-label="High urgency"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#triangle-alert"></use></svg>High<span class="visually-hidden"> urgency</span> <span class="segmented__count" data-filter-tally>2</span></label>
+            <label class="segmented__option segmented__option--medium"><input class="segmented__input" type="radio" name="urgency" value="medium" data-chip-label="Medium urgency"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-alert"></use></svg>Medium<span class="visually-hidden"> urgency</span> <span class="segmented__count" data-filter-tally>2</span></label>
+            <label class="segmented__option segmented__option--low"><input class="segmented__input" type="radio" name="urgency" value="low" data-chip-label="Low urgency"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-down"></use></svg>Low<span class="visually-hidden"> urgency</span> <span class="segmented__count" data-filter-tally>1</span></label>
+          </div>
+        </fieldset>
         <div class="field toolbar__search">
           <label class="field__label" for="q">Search requests</label>
-          <input class="field__input" type="search" id="q" name="q" placeholder="e.g. Blankets">
+          <div class="search-input">
+            <svg class="icon search-input__icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#search"></use></svg>
+            <input class="field__input search-input__control" type="search" id="q" name="q" placeholder="e.g. Blankets">
+            <button class="search-input__clear" type="button" aria-label="Clear search" data-search-clear hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#x"></use></svg></button>
+          </div>
         </div>
         <div class="field toolbar__filter">
           <label class="field__label" for="status">Status</label>
@@ -119,6 +132,11 @@
         <button class="btn btn--secondary" type="submit">Search</button>
       </form>
       <p class="visually-hidden" role="status" data-filter-status="assist-rows"></p>
+      <div class="results-bar">
+        <p class="results-bar__count" data-filter-count="assist-rows">5 requests</p>
+        <ul class="results-bar__chips" aria-label="Active filters" data-filter-chips="assist-rows" data-icon-href="../assets/icons/icons.svg#x"></ul>
+        <button class="link" type="button" data-filter-clear="assist-rows" hidden>Clear all</button>
+      </div>
 
       <div class="table-wrap">
         <table class="table">
@@ -133,12 +151,12 @@
               <th scope="col">Status</th>
             </tr>
           </thead>
-          <tbody id="assist-rows" data-filter-list data-filter-noun="request">
-            <tr data-status="pending">
+          <tbody id="assist-rows" data-filter-list data-sort="urgency" data-filter-noun="request">
+            <tr data-status="pending" data-urgency="high" data-date="2026-11-27">
               <td class="table__primary" data-filter-text>Drinking water for 4 people</td>
               <td data-filter-text>Maria Santos</td>
               <td>Zone 1</td>
-              <td><span class="badge badge--danger">High urgency</span></td>
+              <td><span class="badge badge--danger"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#triangle-alert"></use></svg>High urgency</span></td>
               <td>27 Nov 2026</td>
               <td>
                 <form class="table__actions" action="assistance.html" method="post" data-validate data-demo-next="assistance.html?done=saved">
@@ -153,11 +171,11 @@
                 </form>
               </td>
             </tr>
-            <tr data-status="in-progress">
+            <tr data-status="in-progress" data-urgency="high" data-date="2026-11-25">
               <td class="table__primary" data-filter-text>Food containers for evacuees</td>
               <td data-filter-text>Rosa Uy</td>
               <td>Zone 3</td>
-              <td><span class="badge badge--danger">High urgency</span></td>
+              <td><span class="badge badge--danger"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#triangle-alert"></use></svg>High urgency</span></td>
               <td>25 Nov 2026</td>
               <td>
                 <form class="table__actions" action="assistance.html" method="post" data-validate data-demo-next="assistance.html?done=saved">
@@ -172,11 +190,11 @@
                 </form>
               </td>
             </tr>
-            <tr data-status="in-progress">
+            <tr data-status="in-progress" data-urgency="medium" data-date="2026-11-24">
               <td class="table__primary" data-filter-text>Blankets for a family of 8</td>
               <td data-filter-text>Ben Tan</td>
               <td>Zone 4</td>
-              <td><span class="badge badge--warning">Medium urgency</span></td>
+              <td><span class="badge badge--warning"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-alert"></use></svg>Medium urgency</span></td>
               <td>24 Nov 2026</td>
               <td>
                 <form class="table__actions" action="assistance.html" method="post" data-validate data-demo-next="assistance.html?done=saved">
@@ -191,11 +209,11 @@
                 </form>
               </td>
             </tr>
-            <tr data-status="pending">
+            <tr data-status="pending" data-urgency="low" data-date="2026-11-20">
               <td class="table__primary" data-filter-text>School supplies for children</td>
               <td data-filter-text>Ana Cruz</td>
               <td>Zone 3</td>
-              <td><span class="badge badge--neutral">Low urgency</span></td>
+              <td><span class="badge badge--neutral"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-down"></use></svg>Low urgency</span></td>
               <td>20 Nov 2026</td>
               <td>
                 <form class="table__actions" action="assistance.html" method="post" data-validate data-demo-next="assistance.html?done=saved">
@@ -210,11 +228,11 @@
                 </form>
               </td>
             </tr>
-            <tr data-status="resolved">
+            <tr data-status="resolved" data-urgency="medium" data-date="2026-11-11">
               <td class="table__primary" data-filter-text>Blankets for 3 children</td>
               <td data-filter-text>Maria Santos</td>
               <td>Zone 2</td>
-              <td><span class="badge badge--warning">Medium urgency</span></td>
+              <td><span class="badge badge--warning"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-alert"></use></svg>Medium urgency</span></td>
               <td>11 Nov 2026</td>
               <td>
                 <form class="table__actions" action="assistance.html" method="post" data-validate data-demo-next="assistance.html?done=saved">
@@ -233,7 +251,9 @@
         </table>
       </div>
       <div class="empty-state" data-filter-empty="assist-rows" hidden>
-        <p class="lead">No requests match your search.</p>
+        <span class="empty-state__icon"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#search-x"></use></svg></span>
+        <h2 class="empty-state__title">No requests match your search</h2>
+        <p class="empty-state__text">Try another word, or pick a different urgency or status.</p>
         <a class="btn btn--secondary" href="assistance.html">Clear filters</a>
       </div>
     </main>

@@ -84,7 +84,8 @@ Circlo
 │   ├── V2 Browse items ──► V3 Item details
 │   ├── V4 Disaster help
 │   ├── V5 Log in
-│   └── V6 Sign up
+│   ├── V6 Sign up ──► V7 Verify email (6-digit code)
+│   └── V7 Verify email (also from V5 when the email isn't verified)
 ├── Member (logged in)
 │   ├── M1 Home
 │   ├── Browse items: M2 Browse ─► M3 Item details ─► M4 Request item
@@ -119,6 +120,7 @@ circlo/
 ├── disaster-help.html         (V4)
 ├── login.html                 (V5)
 ├── signup.html                (V6)
+├── verify_email.html          (V7, becomes verify_email.php with the backend)
 ├── member/
 │   ├── home.html              (M1)
 │   ├── browse.html            (M2)
@@ -175,6 +177,7 @@ circlo/
 | V4 | Disaster help | List (needs) | Disaster help | Disaster help | Offer help → login | Read |
 | V5 | Log in | Auth form | none | — | Log in | — |
 | V6 | Sign up | Auth form | none | — | Create account | Create |
+| V7 | Verify email | Auth form | none | — | Verify email | Update |
 
 #### Member
 
@@ -236,7 +239,9 @@ flowchart LR
   V3 -->|Request this item| L{Logged in?}
   L -->|No| V5[V5 Log in]
   V5 -->|No account| V6[V6 Sign up]
-  V6 -->|Account created| M3[M3 Item details]
+  V6 -->|Account created, code emailed| V7[V7 Verify email]
+  V5 -->|Email not verified| V7
+  V7 -->|Code correct| M3[M3 Item details]
   V5 -->|Success| M3
   M3 -->|Request this item| M4[M4 Request item]
 ```
@@ -436,6 +441,10 @@ Eyebrow colours: **Everyday sharing / My activity / Admin → green**, **Disaste
   --icon-size: 20px;         /* Icons, radios and checkboxes */
   --control-height: 48px;    /* buttons and inputs */
   --tap-min: 44px;           /* minimum click area for links */
+  --icon-size-sm: 16px;      /* icons in badges, meta, table actions */
+  --icon-size-lg: 28px;      /* photo placeholder, empty state */
+  --icon-stroke: 1.75;       /* Lucide icons drawn at 20 px */
+  --otp-digit-height: 60px;  /* one box of the 6-digit code (V7) */
 
   --focus-ring: 0 0 0 3px #FFFFFF, 0 0 0 5px var(--color-primary);
 }
@@ -444,6 +453,8 @@ Eyebrow colours: **Everyday sharing / My activity / Admin → green**, **Disaste
 ### 5.5 Icons and images
 
 - **Icons:** one outline icon set at 20 px with a 1.5 px stroke (the admin sidebar style). Icons are decorative (`aria-hidden="true"`) when next to a text label.
+- **Icon file (Nov 2026):** new icons come from **Lucide** (ISC license, `assets/icons/LICENSE-lucide.txt`), stored once in `assets/icons/icons.svg` as `<symbol>`s. Use `<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#map-pin"></use></svg>` (`../assets/…` from member/ and admin/). Sizes: `.icon` 20 px, `.icon--sm` 16 px (badges, meta, table actions), `.icon--lg` 28 px (photo placeholder, empty state); stroke `--icon-stroke`. The file loads over `http://localhost`, not from a double-clicked file. The older hand-drawn inline SVGs (sidebar, alerts) stay as they are.
+- **Icon meanings:** Furniture `armchair` · Appliances `plug` · Kitchen `cooking-pot` · Clothing `shirt` · Books and school `book-open` · Baby and kids `baby` · Tools `wrench` · any other category `tag`. Location `map-pin` · date `calendar` · To give `gift` · To lend `arrow-left-right`. View/Show `eye` · Hide `eye-off` · Edit `pencil` · Remove `trash` · Post/Add `plus` · Request `hand-heart` · Search `search` · Clear `x` · No results `search-x`.
 - **Logo:** `logo-on-light.svg` in headers, `logo-on-dark.svg` in the green footer. The mark is 30 px with "Circlo" text beside it.
 - **Item photos:** `object-fit: cover`, rounded to match the card top. Until real photos exist, use a neutral placeholder with alt text "Photo coming soon". **Every image needs alt text.**
 
@@ -477,7 +488,7 @@ Every page uses exactly one of these templates.
 | **List** | V2, M2 (grid of item cards); V4, M11 (grid of need cards) | Header → page head → toolbar (search + filters) → grid → pagination → Footer |
 | **Detail** | V3, M3 | Header → back link → two columns (photo 7/12, info panel 5/12) → Footer |
 | **Form** | M4, M5, M7, M10, M12, M13, M14, A9 | Header → page head → single column form (max 640 px) → actions row → Footer |
-| **Auth form** | V5, V6 | Header → centred card (max 440 px) → Footer |
+| **Auth form** | V5, V6, V7 | Header → centred card (max 440 px) → Footer |
 | **Tabbed table** | M6, M9, M15 | Header → page head → tabs → toolbar → table → Footer |
 | **Confirm** | M8 | Header → centred panel (max 560 px) with summary, warning and Danger + Secondary buttons → Footer |
 | **Message** | M16 | Header → centred icon, heading, sentence, one button → Footer |
@@ -570,6 +581,7 @@ Build every component once in `components.css`. Pages **reuse** these classes an
 
 - Height 30 px, padding 0 10 px, radius 6 px, 14 px bold text.
 - **Always contains the status word.** Never use a coloured dot alone.
+- **Icon before the word** (16 px, 4 px gap), on every badge: Available / Active / Completed / Resolved `circle-check` · Accepted `check` · Verified `shield-check` · Delivered `truck` · Reserved `clock` · Pending `hourglass` · Lent `arrow-left-right` · Given `gift` · Hidden `eye-off` · Reported `flag` · Declined / Rejected `circle-x` · Deactivated `ban` · High urgency `triangle-alert` · Medium urgency `circle-alert` · Low urgency `arrow-down`.
 
 ### 7.5 Form field (`.field`)
 
@@ -600,6 +612,7 @@ Build every component once in `components.css`. Pages **reuse** these classes an
 - **Anatomy:** photo (top, about 150 px tall, cover) → body (16 px padding): title (h3, 18–20 px) → meta line in muted 14 px ("To give · Zone 3") → status badge.
 - The whole card is one link to the item details page. Hover: shadow-raised and title underline.
 - Title max 2 lines, then ellipsis.
+- **Card anatomy since the Nov 2026 listing upgrade:** photo area (dotted ground + `.item-card__glyph`, a 64 px white circle with the 28 px category icon, until real photos exist) → body (16/20 px padding, 8 px gap): category `.chip` (icon + name) → title → `.item-card__desc` (one line, ellipsis) → `ul.item-card__meta` (icon + Zone 3 · icon + To give · icon + 25 Nov) → `.item-card__foot` (top border, pinned to the bottom): status badge left, `.item-card__cta` "View item →" right. Used on V1, V2, M1, M2. Hover: shadow-raised, 2 px lift, the arrow nudges 3 px.
 - **Row variant** (`.item-card--row`): photo on the left (35%, 4:3), text on the right. Used above the M4 request form inside `.form-context`.
 
 ### 7.7 Need card (`.need-card`)
@@ -624,6 +637,7 @@ Build every component once in `components.css`. Pages **reuse** these classes an
 - Status column uses the badge component or a status select.
 - Use real `<table>`, `<thead>`, `<th scope="col">`.
 - **Empty state:** one row spanning all columns, with a sentence and a button where it helps ("You haven't posted any items yet." + "Post an item").
+- **Item cell** (`.table-item`, Nov 2026): a 40 px Surface soft `.table-item__tile` with the category icon, then `.table-item__name` (bold) and an optional muted `.table-item__meta` (category on M6). Used on M6, A3, A4. Owners use `.person`. Type cells use `.icon-text` (muted 16 px icon + word). Row actions keep their words and get a 16 px icon before them.
 - Classes: `.table-wrap` (white container, border, radius; scrolls sideways on small windows) → `table.table` with a visually hidden `<caption>`. `.table__primary` (bold first cell), `.table__actions` (row links 16 px apart; Remove uses `.link .link--danger`), `.table__empty` (empty-state cell, `colspan` = all columns). A status select in a row is a `.field__input` (44 px tall in tables) with a visually hidden label ("Status of Study table"). A row action that changes data (Accept, Decline) is a `<button class="link">` inside its own small POST `<form>`, with an `aria-label` naming the row ("Accept Ana Cruz's request for your Electric fan"). `.table__note` is muted cell text (request message, "No action needed"). Two tables on one page each get a `.page-head` with an h2 above them.
 
 ### 7.10 Admin sidebar (`.admin-sidebar`)
@@ -667,12 +681,19 @@ Build every component once in `components.css`. Pages **reuse** these classes an
 | **Dialog** (`.dialog`, `js/dialog.js`) | Admin tables confirm or quick-edit in a native `<dialog>` opened with `showModal()`: focus stays inside, Esc closes, and focus returns to the row button. The dialog holds a `.confirm-panel` (red edge for Deactivate/Remove, `.confirm-panel--edit` green edge for Edit/Rename). The row button is `<button type="button" aria-haspopup="dialog" data-dialog="ID" data-id data-name data-value>`; the dialog fills `[data-dialog-name]`, `input[name="id"]` and `[data-dialog-value]` from it. Backdrop: `--color-overlay`. |
 | **Detail list** (`.detail-list`) | Label → value pairs in a `<dl>` (bold labels, 2 columns). Used in the A9 report summary, inside an `.info-panel`. |
 | **Message panel** (`.message-panel`) | Message template (M16). Centred column, max `--confirm-max`, 64 px above and below: 48 px outline icon in Primary (`.message-panel__icon`, `aria-hidden`) → h1 → `.lead` sentence → one Primary button. |
-| **Auth card** (`.auth-card`) | V5 / V6 only. White card, max `--auth-max` (440 px), centred, 32 px padding, 1 px Border, radius 12 px. Inside: `.page-head` (h1 → lead, no eyebrow per 3.3), optional alert, `.auth-card__form` (fields 24 px apart, full-width main button), then `.auth-card__switch` ("No account yet? Sign up"). |
-| **Form validation** (`js/form-validate.js`) | Add `data-validate` to a `<form>`. Each field has an error `<p class="field__error" id="ID-error" hidden>` with a 16 px icon (`.field__error-icon`) and `.field__error-text`; the input's `aria-describedby` includes that id. Messages come from `data-error-required`, `data-error-email`, `data-error-minlength` and `data-error-match` on the input. Front-end checks only: the backend checks again. |
+| **Auth card** (`.auth-card`) | V5 / V6 / V7 only. V7 adds `.auth-card__icon` (48 px Surface soft circle, 24 px green envelope) above the page head. White card, max `--auth-max` (440 px), centred, 32 px padding, 1 px Border, radius 12 px. Inside: `.page-head` (h1 → lead, no eyebrow per 3.3), optional alert, `.auth-card__form` (fields 24 px apart, full-width main button), then `.auth-card__switch` ("No account yet? Sign up"). |
+| **One-time code** (`.otp`, `js/otp.js`) | V7 only. A `<fieldset class="field field--group">` with the legend "6-digit code (required)" and `.otp__digits`: six `.field__input.otp__digit` boxes (grid of 6, 8 px gap, `--otp-digit-height` 60 px, h2 heading font, tabular figures), each `aria-label="Digit 1 of 6"`, `inputmode="numeric"`, the first with `autocomplete="one-time-code"`. Filled box: `.otp__digit--filled` (Surface soft + Primary border). Error: the shared field error (2 px Danger, `aria-invalid` on all six, "Enter all 6 digits of the code."). Behaviour: digits only, auto-advance, Backspace goes back, arrows/Home/End move, paste or autofill fills all six; the digits are joined into a hidden `otp` field. Below the card's main button, `.otp__resend` (centred muted line): "Didn't get it?" + a `button.link` "Resend code in 0:42" that stays disabled for `data-resend-wait` seconds (60), counted from when the code was sent (kept in sessionStorage), with one screen-reader message when it's ready. |
+| **Form validation** (`js/form-validate.js`) | Add `data-validate` to a `<form>`. Each field has an error `<p class="field__error" id="ID-error" hidden>` with a 16 px icon (`.field__error-icon`) and `.field__error-text`; the input's `aria-describedby` includes that id. Messages come from `data-error-required`, `data-error-email`, `data-error-tel` (Philippine mobile, M12), `data-error-minlength` and `data-error-match` on the input. Front-end checks only: the backend checks again. |
 | **Confirm panel** (`.confirm-panel`) | Heading "Remove this item?", a summary of what is affected, a sentence on what happens ("It will be hidden from Browse items. The record is kept."), then Danger + Secondary buttons. White card, max `--confirm-max` (560 px), centred, 32 px padding, radius 12 px, **4 px Danger top edge** (destructive). Inside: `.confirm-panel__head` (eyebrow → h1), `.confirm-panel__summary` (soft box: bold `.confirm-panel__item` name · details · status badge), `.lead` sentence, then a `<form class="form__actions">` with the Danger button and Cancel. |
 | **Back link** (`.back-link`) | "← Back to Browse items", 14 px, Primary, above the page head on detail and form pages. 44 px click area. |
 | **Detail layout** (`.detail`, `.detail-photo`, `.info-panel`) | `.detail` (layout.css) is the two-column grid: 7/12 + 5/12, 40 px gap; 6/6 on laptop; one column below 1024 px. `.detail-photo` is the item photo (4:3, cover, radius 12 px, placeholder background). `.info-panel` is a white card (1 px Border, radius 12 px, 24 px padding, 16 px gap) holding `.info-panel__head` (eyebrow → h1), the badge, details, `.lead` description, `.info-panel__note` (muted 14 px, e.g. "Posted by Maria · 25 Nov 2026") and the main button. |
-| **Empty state** (`.empty-state`) | Icon (optional), one sentence, one button. |
+| **Empty state** (`.empty-state`) | Icon (optional), one sentence, one button. On filtered lists: `.empty-state__icon` (64 px Surface soft circle, `search-x`) → `h2.empty-state__title` (h3 size) → `.empty-state__text` (muted hint) → Secondary "Clear filters". |
+| **Filter panel** (`.toolbar--panel`) | The toolbar as one white panel (1 px Border, radius 12 px, shadow-card, 20 × 24 px padding). The search is a `.search-input`: magnifier inside on the left, `type="search"` field, and a 44 px × button (`[data-search-clear]`) that shows once something is typed. Used on V2, M2, M6, A4. |
+| **Results bar** (`.results-bar`) | Under the filter panel: `.results-bar__count` ("12 items" / "Showing 3 items" / "No items found"), `ul.results-bar__chips` of removable `button.chip`s ("Kitchen ×", 44 px tall, `aria-label="Remove filter: Kitchen"`), and a "Clear all" text button. |
+| **Chip** (`.chip`) | Pill with a 1 px Border, 14 px bold muted text and a 16 px green icon: the category on item cards. As a `<button>` it is a removable filter (44 px). |
+| **Urgency quick filter** (`.segmented`) | V4, M11, A6. A `<fieldset class="segmented toolbar__segmented">` with the legend "Urgency", first row of the filter panel: four pill-shaped radio labels (`.segmented__option`, 44 px) "All · High · Medium · Low", each with its urgency icon and a live count (`.segmented__count`, `data-filter-tally`) that follows the other filters. The radio fills the whole pill and is invisible; focus shows the focus ring on the pill. Selected: All = Surface soft + Primary, High = solid Danger + white, Medium = Needs soft + Needs, Low = Neutral soft. Radios carry `data-chip-label="High urgency"` for the filter chip. Replaces the old Urgency dropdown on V4 / M11. |
+| **Urgency order** (`data-sort="urgency"`) | On a filtered list, `js/list-filter.js` sorts the items once on load: open before Resolved (`data-status="resolved"`), then High → Medium → Low (`data-urgency`), then oldest first (`data-date="2026-11-25"`). Used on V4, M11 (need cards) and A6 (table rows). The server must return the same order (12.4 #21). |
+| **Live filtering** (`js/list-filter.js`) | Add `data-filter-live` to the filter form: selects filter on change, the search after a short pause, and the address updates (replace, not a new history entry). Opt-in parts, matched by list id: `[data-filter-count]`, `[data-filter-chips]` (with `data-icon-href` for the × icon), `[data-filter-clear]`, and `[data-search-clear]` inside the form. Pages without them behave as before. Radio groups in the form (the urgency quick filter) work like selects: they filter `data-NAME`, go in the address, and get a chip. |
 | **Screen-reader-only text** (`.visually-hidden`, in `base.css`) | Hides text visually but keeps it for screen readers, for example an h2 that keeps headings in order. |
 
 **App page wrapper:** List, Form, Tabbed table and similar pages put `class="page"` on `<main>` (40 px above and below, section 5.3).
@@ -887,6 +908,22 @@ V5 / V6                                M16 No access
   card max 440, centred
 ```
 
+V7 Verify email (same card)
+```
+┌──────────────────────────────────────────┐
+│ (✉ in a green circle)                    │
+│ Check your email                         │  h1
+│ We sent a 6-digit code to m•••a@ex….     │  lead
+│ [one state banner, see 9.2]              │
+│ 6-digit code (required)                  │  legend
+│ [ 4 ][ 8 ][ 2 ][   ][   ][   ]           │  .otp__digits
+│ The code expires in 10 minutes.          │  help / error
+│ [            Verify email            ]   │  Primary, full width
+│   Didn't get it? Resend code in 0:42     │  .otp__resend
+│   Wrong email? Sign up again             │
+└──────────────────────────────────────────┘
+```
+
 ---
 
 ## 9. Interaction, states and feedback
@@ -912,6 +949,7 @@ Transitions: 150 ms ease for colour and shadow; 160 ms `--ease-out` (`cubic-bezi
 | Delete (remove, deactivate) | Confirm first (M8 / confirm panel), then an alert: "Item removed." |
 | Validation error | Show errors next to each field, keep what the user typed, and move focus to the first error. Add a short summary at the top if there are 3 or more errors. |
 | Empty list | Empty state with one sentence and one button. |
+| Email code (V7) | One banner at a time in the auth card, chosen by the server or `?done=`: **sent** (success, after sign-up), **unverified** (info, from Log in), **resent** (success), **invalid** (error + red boxes), **expired** (error, Resend works at once), **verified** (success, boxes locked, then member home). Log in has its own **unverified** info banner with an "Enter your code →" link. |
 
 ### 9.3 Status lifecycle (words to use)
 
@@ -1029,10 +1067,14 @@ When the design doesn't say what to do, add a row here and ask the design owner.
 | 11 | **Where Log in and Sign up go next.** The front-end demo sends both to `member/home.html` (M1), except the test email `admin@circlo.test` on Log in, which opens `admin/index.html` (A1). Also: once an admin opens a member page, the header has no way back to the admin area (7.1 removed "Admin dashboard"). Add an admin-only link, or point the logo at A1 for admins? Flow 4.1 says to return users to the page they came from, and admins should go to `admin/index.html`. How is the return page passed (for example `login.html?next=item.html`)? | Front-end | Open |
 | 12 | **Post item fields.** Wireframe 8.5 has no location, but item cards show a zone. M5 adds "Pick-up location (required)" with Zone 1–5, and makes Quantity required (1–99). Confirm both, and the 80-character name and 500-character description limits. | Front-end | Open |
 | 13 | **Request badges and Decline.** 7.4 doesn't list Accepted or Declined. M9 uses Success for Accepted (like Completed) and Neutral for Declined (like Closed). Decline is a plain text link with no confirmation, because it isn't a remove. Confirm both. M9 also shows the member's own sent requests in a second table ("Your requests"), since flow 4.2 ends on M9. M15 also uses Success for Delivered and Warning for In progress, which 7.4 doesn't list. | Front-end | Open |
-| 14 | **Handover, incident and M15 details.** M10 shows the My activity tabs with Handovers active, and its fields are Handover date (required), Given/Lent (required), Return by (lent only), Where you met and Notes. The Handovers tab opens this form, though it really belongs to one accepted request: should there be a list of handovers instead? M12 asks for Type, Location, Date, People affected (optional), What happened and Photo, and shows the emergency note as an Info alert above the form. M15 shows three read-only tables with no actions column. Confirm these. | Front-end | Open |
+| 14 | **Handover, incident and M15 details.** M10 shows the My activity tabs with Handovers active, and its fields are Handover date (required), Given/Lent (required), Return by (lent only), Where you met and Notes. The Handovers tab opens this form, though it really belongs to one accepted request: should there be a list of handovers instead? M12 asks for Type, Location, Date, People affected (optional), What happened, Contact number (required, see #18) and Photo, and shows the emergency note as an Info alert above the form. M15 shows three read-only tables with no actions column. Confirm these. | Front-end | Open |
 | 15 | **Ask for help and Offer donation fields.** M13 asks for What you need, How much, Type of disaster, People in household, Location, Urgency (High/Medium/Low, "High means within a day") and Details. Can members set urgency, or should an admin set it? M14 asks for What you're offering, Quantity (1–999), Drop off / Pick up, Ready from and a Note, under the need card being answered. Confirm these. | Front-end | Open |
 | 16 | **Admin pages.** (a) A2 "Edit" changes only the role, in a dialog. Should admins edit names or emails too? (b) Removing a category: what happens to items already in it? The dialog says they keep it. (c) A4 "Hide" has no confirm step, because it can be undone with "Show". (d) A6 and A7 change status with a select and a Save link in each row. (e) The admin header's Home, Browse items, Disaster help and My activity links go to the member pages. (f) Sidebar links are 44 px, not 40 px. Confirm these. | Front-end | Open |
 | 17 | **M1 redesign (Nov 2026).** The member home now follows the dashboard reference: sidebar, four linked stat cards, an "Incoming item requests" table with small Primary Accept buttons (exception to rule 7.3), and half panels for needs and recent updates. The counts (4 / 2 / 6 / 3) and rows are samples. "Start something" (`.action-list`) is no longer used on M1; its links moved to the sidebar "Quick links". Confirm the exception and whether `.action-list` can be removed. | Front-end | Open |
+| 18 | **Incident report verification (decided 30 Nov 2026, after progress check 1).** To stop fake reports, M12 asks for a **Contact number (required)**: a Philippine mobile number, `09XX XXX XXXX` or `+63 9XX XXX XXXX`, spaces and dashes allowed (`type="tel"`, checked by `js/form-validate.js`). Photos stay optional and unchanged. Only admins see the number: A9 shows it in the report summary as a tap-to-call `tel:` link, and it never appears on Disaster help (V4/M11). The backend must check the format again and keep the number out of every member or visitor page. | Design owner | Decided |
+| 19 | **Email OTP (V7, 30 Nov 2026, front end only).** Built: `verify_email.html` (V7) with six digit boxes, state banners and a 60 s Resend countdown; Sign up now goes to V7 with the "sent" banner; Log in has an "unverified" banner linking to V7. Demo only: on V7, 000000 = wrong code, 111111 = expired, any other 6 digits = verified → `member/home.html`; on Log in, `unverified@circlo.test` shows the unverified banner. To confirm with the backend: (a) how long a code lasts (the page says "10 minutes"), (b) the real Resend wait, (c) whether too many wrong tries lock the account and what that message says, (d) whether the email on V7 is masked (`m•••a@example.com`), (e) after verifying, member home or the page they came from. | Front-end | Open |
+| 20 | **Item listing upgrade (30 Nov 2026).** Lucide icons from `assets/icons/icons.svg`; new item cards on V1, V2, M1, M2; filter panel, live count, chips and a new empty state on V2, M2, M6, A4; item cells with category tiles on M6, A3, A4; an icon on every status badge. To confirm: (a) card descriptions and posted dates are sample text: does Post item keep a short description, and is the date shown as "25 Nov"? (b) A category an admin adds gets the plain `tag` icon: should admins pick an icon when they add one? (c) My items' sample categories (Umbrellas as Clothing, Plastic storage boxes as Furniture) are guesses. | Front-end | Open |
+| 21 | **Urgency first (30 Nov 2026).** Assistance requests (A6) and Disaster help (V4, M11) now list open requests High → Medium → Low, oldest first within each level, with Resolved last (A6), and have an "All · High · Medium · Low" quick filter with counts. The front end sorts the sample rows; the backend must sort the same way (for example `ORDER BY status = 'resolved', FIELD(urgency, 'high', 'medium', 'low'), created_at`). The need-card dates (`data-date`) are samples and are not shown on the cards. | Front-end | Open |
 
 ---
 

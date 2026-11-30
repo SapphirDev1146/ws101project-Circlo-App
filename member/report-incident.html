@@ -6,12 +6,10 @@
   <title>Report an incident · Circlo</title>
   <meta name="description" content="Tell your neighbors about a flood, fire or other disaster nearby.">
 
-  <!-- Fonts (DESIGN.md 5.2) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600&display=swap">
 
-  <!-- Order matters (DESIGN.md 3.2) -->
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/layout.css">
@@ -20,7 +18,6 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Member header (DESIGN.md 7.1). Active: Disaster help -->
   <header class="site-header">
     <a class="logo" href="home.html">
       <span class="logo__mark"><img src="../assets/logo/logo.png" alt="" width="30" height="30"></span>
@@ -38,9 +35,6 @@
     </div>
   </header>
 
-  <!-- M12 Report incident — Form template (DESIGN.md 6.2, 8.5). CRUD: Create.
-       Disaster form: amber eyebrow and Amber main button (8.5).
-       After reporting: Donations and reports, status Reported (flow 4.5, 9.3). -->
   <main id="main" class="page">
     <div class="container">
 
@@ -52,7 +46,6 @@
         <p class="lead">Tell neighbors what happened so help can be organized.</p>
       </div>
 
-      <!-- Required note (DESIGN.md 7.2): members have no footer. Info alert (7.12). -->
       <div class="alert" role="note">
         <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6h.01"/></svg>
         <p>Circlo is not an emergency response service. If someone is in danger, call your local emergency number first.</p>
@@ -67,8 +60,10 @@
       </div>
 
       <!-- Backend: POST fields "incident_type", "location", "incident_date",
-           "people_affected", "description" and "photo" (file: multipart/form-data).
-           Type and zone values are samples (DESIGN.md 12.4 #7).
+           "people_affected", "description", "contact_number" and "photo" (file: multipart/form-data).
+           contact_number is required and must be a Philippine mobile number: check it again on the
+           server, store it with the report, and show it to admins only (A9), never on Disaster help
+           (DESIGN.md 12.4 #18). Type and zone values are samples (DESIGN.md 12.4 #7).
            data-demo-next is for the front-end demo only: remove it when the backend saves the report. -->
       <form class="form" action="report-incident.html" method="post" enctype="multipart/form-data"
             data-validate data-demo-next="donations-reports.html?done=reported">
@@ -141,6 +136,21 @@
                     placeholder="e.g. Floodwater reached knee height on Mabini Street. Six houses are flooded."></textarea>
           <p class="field__help" id="description-help">Say what you saw, where exactly, and what people need most.</p>
           <p class="field__error" id="description-error" hidden>
+            <svg class="field__error-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v5M10 14h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span class="field__error-text"></span>
+          </p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="contact-number">Contact number (required)</label>
+          <input class="field__input" type="tel" id="contact-number" name="contact_number" required
+                 autocomplete="tel" inputmode="tel" maxlength="17"
+                 aria-describedby="contact-number-help contact-number-error"
+                 data-error-required="Enter a mobile number so an admin can call you."
+                 data-error-tel="Enter a mobile number like 0917 123 4567."
+                 placeholder="0917 123 4567">
+          <p class="field__help" id="contact-number-help">An admin may call to check the report is real. Only Circlo admins see this number.</p>
+          <p class="field__error" id="contact-number-error" hidden>
             <svg class="field__error-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v5M10 14h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             <span class="field__error-text"></span>
           </p>

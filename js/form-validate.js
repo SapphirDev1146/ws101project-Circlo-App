@@ -19,6 +19,8 @@
    Checks, read from the input:
      required        → data-error-required
      type="email"    → data-error-email
+     type="tel"      → data-error-tel     (Philippine mobile: 09XX XXX XXXX or
+                                           +63 9XX XXX XXXX; spaces and dashes are fine)
      minlength="8"   → data-error-minlength
      type="number" with min / max → data-error-range
      data-match="id" → data-error-match   (must equal the field with that id)
@@ -37,12 +39,17 @@
    goes to that page. Remove data-demo-next once the backend handles the POST.
    On the login form, data-demo-admin-email="…" and data-demo-admin-next="url"
    send that one test email to the admin pages instead, to show both roles.
+   data-demo-unverified-email="…" and data-demo-unverified-next="url" do the
+   same for an account whose email isn't verified yet (email OTP, V7).
    This is NOT security: the backend must check the role on the server.
    ========================================================================== */
 (function () {
   "use strict";
 
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // Philippine mobile number once spaces, dashes and brackets are removed
+  // (DESIGN.md 12.4 #18): 09171234567 or +639171234567
+  var PH_MOBILE = /^(?:09|\+639)\d{9}$/;
 
   function radioGroup(input) {
     return input.form.querySelectorAll('input[type="radio"][name="' + input.name + '"]');
@@ -65,6 +72,9 @@
     if (value === "") return "";
     if (input.type === "email" && !EMAIL.test(value)) {
       return input.getAttribute("data-error-email") || "Enter a valid email address.";
+    }
+    if (input.type === "tel" && !PH_MOBILE.test(value.replace(/[\s\-()]/g, ""))) {
+      return input.getAttribute("data-error-tel") || "Enter a mobile number like 0917 123 4567.";
     }
     if (input.type === "number") {
       var number = Number(value);
@@ -184,6 +194,14 @@
       if (adminEmail && emailInput &&
           emailInput.value.trim().toLowerCase() === adminEmail.toLowerCase()) {
         next = form.getAttribute("data-demo-admin-next") || next;
+      }
+
+      // Demo email OTP (login only): one test email shows an account that
+      // still has to verify its email (DESIGN.md 12.4 #19).
+      var unverifiedEmail = form.getAttribute("data-demo-unverified-email");
+      if (unverifiedEmail && emailInput &&
+          emailInput.value.trim().toLowerCase() === unverifiedEmail.toLowerCase()) {
+        next = form.getAttribute("data-demo-unverified-next") || next;
       }
 
       if (next) {

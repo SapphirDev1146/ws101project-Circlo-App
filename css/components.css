@@ -388,6 +388,10 @@
   text-decoration: underline;
 }
 
+.link[hidden] {
+  display: none;
+}
+
 /* A row action that changes data (Accept, Decline) is a <button> in a small
    POST form, but looks like a text link (DESIGN.md 7.3: <button> for actions) */
 button.link {
@@ -466,6 +470,81 @@ button.link:disabled {
   gap: var(--space-4);
 }
 
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon--sm {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+.icon--lg {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+
+.icon-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.icon-text > .icon {
+  color: var(--color-text-muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  min-height: var(--space-8);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: var(--border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.chip > .icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  color: var(--color-primary);
+}
+
+button.chip {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-2) 0 var(--space-4);
+  font-family: var(--font-body);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+button.chip > .icon {
+  color: var(--color-text-muted);
+}
+
+button.chip:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-soft);
+}
+
+button.chip:hover > .icon {
+  color: var(--color-primary);
+}
+
 /* --------------------------------------------------------------------------
    Status badge (DESIGN.md 7.4)
    -------------------------------------------------------------------------- */
@@ -480,6 +559,12 @@ button.link:disabled {
   line-height: var(--leading-small);
   font-weight: var(--font-weight-bold);
   white-space: nowrap;
+  gap: var(--space-1);
+}
+
+.badge .icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
 }
 
 .badge--success { background-color: var(--color-surface-soft); color: var(--color-primary); }
@@ -506,7 +591,8 @@ button.link:disabled {
 /* Until real photos exist (DESIGN.md 12.4 #5) the frame shows a quiet
    dotted ground with the round Circlo mark drawn in outline. */
 .item-card__photo {
-  display: block;
+  display: grid;
+  place-items: center;
   width: 100%;
   aspect-ratio: 2 / 1;       /* about 302 × 150 per 7.6 */
   object-fit: cover;
@@ -520,11 +606,24 @@ button.link:disabled {
   background-repeat: no-repeat, no-repeat, repeat;
 }
 
+.item-card__glyph {
+  display: grid;
+  place-items: center;
+  width: var(--space-16);
+  height: var(--space-16);
+  border: var(--border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-primary);
+}
+
 .item-card__body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-5);
 }
 
 .item-card__title {
@@ -535,10 +634,55 @@ button.link:disabled {
   overflow: hidden;
 }
 
-.item-card__meta {
+.item-card__desc {
+  overflow: hidden;
   font-size: var(--text-small);
   line-height: var(--leading-small);
   color: var(--color-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.item-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--color-text-muted);
+}
+
+.item-card__meta > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.item-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: var(--border);
+}
+
+.item-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-primary);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  font-weight: var(--font-weight-bold);
+}
+
+.item-card__cta > .icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
 }
 
 /* Horizontal variant: photo left, text right (M4, above the request form) */
@@ -920,6 +1064,8 @@ a.stat-card:hover .stat-card__note {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: var(--space-2) var(--space-6);
+  /* A 44 px tap link in a value (A9 Contact number) lines up with its label */
+  align-items: baseline;
 }
 
 .detail-list dt {
@@ -1149,6 +1295,67 @@ a.stat-card:hover .stat-card__note {
   text-align: center;
 }
 
+/* Round icon above the h1 (V7 Verify email: an envelope) */
+.auth-card__icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-12);
+  height: var(--space-12);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-soft);
+  color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   One-time code (DESIGN.md 7.12, V7 Verify email): six digit boxes in a
+   fieldset, joined into one hidden "otp" field by js/otp.js. Each box is a
+   .field__input, so it shares the border, focus and error rules.
+   -------------------------------------------------------------------------- */
+.otp__digits {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.otp__digit {
+  min-height: var(--otp-digit-height);
+  padding: 0;
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-heading);
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  caret-color: var(--color-primary);
+}
+
+/* A box that holds a digit */
+.otp__digit--filled {
+  background-color: var(--color-surface-soft);
+  border-color: var(--color-primary);
+}
+
+.otp__digit:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* "Didn't get it? Resend code in 0:42" */
+.otp__resend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--space-2);
+  margin-top: var(--space-6);
+  color: var(--color-text-muted);
+}
+
+.otp__timer {
+  font-variant-numeric: tabular-nums;
+}
+
 /* --------------------------------------------------------------------------
    Toolbar (DESIGN.md 7.12): search (left, 400 px) + filter selects + button
    -------------------------------------------------------------------------- */
@@ -1171,6 +1378,202 @@ a.stat-card:hover .stat-card__note {
 /* Optional button pushed to the right end of the toolbar */
 .toolbar__action {
   margin-left: auto;
+}
+
+.toolbar--panel {
+  margin-bottom: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  background-color: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.toolbar--panel .toolbar__search {
+  flex: 1 1 320px;
+}
+
+.segmented {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.toolbar__segmented {
+  flex: 1 0 100%;
+}
+
+.segmented__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.segmented__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.segmented__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented__option .icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+.segmented__option--high .icon { color: var(--color-danger); }
+.segmented__option--medium .icon { color: var(--color-needs); }
+.segmented__option--low .icon { color: var(--color-text-muted); }
+
+.segmented__count {
+  min-width: var(--space-6);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-neutral-soft);
+  color: var(--color-text-muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.segmented__option:hover {
+  border-color: var(--color-text-muted);
+}
+
+.segmented__option:has(:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.segmented__option:has(:checked) {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-soft);
+  color: var(--color-primary);
+}
+
+.segmented__option--high:has(:checked) {
+  border-color: var(--color-danger);
+  background-color: var(--color-danger);
+  color: var(--color-text-on-color);
+}
+
+.segmented__option--high:has(:checked) .icon,
+.segmented__option--high:has(:checked) .segmented__count {
+  color: var(--color-text-on-color);
+}
+
+.segmented__option--high:has(:checked) .segmented__count {
+  background-color: var(--color-on-dark-line);
+}
+
+.segmented__option--medium:has(:checked) {
+  border-color: var(--color-needs);
+  background-color: var(--color-needs-soft);
+  color: var(--color-needs);
+}
+
+.segmented__option--low:has(:checked) {
+  border-color: var(--color-text-muted);
+  background-color: var(--color-neutral-soft);
+  color: var(--color-text);
+}
+
+.segmented__option:not(.segmented__option--high):has(:checked) .segmented__count {
+  background-color: var(--color-surface);
+}
+
+.search-input {
+  position: relative;
+}
+
+.search-input__icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search-input__control {
+  padding-left: var(--space-10);
+  padding-right: var(--space-12);
+}
+
+.search-input__control::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-input__clear {
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.search-input__clear:hover {
+  color: var(--color-text);
+  background-color: var(--color-neutral-soft);
+}
+
+.search-input__clear[hidden] {
+  display: none;
+}
+
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: var(--tap-min);
+  margin-bottom: var(--space-6);
+}
+
+.results-bar__count {
+  margin-right: var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.results-bar__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.results-bar__chips:empty {
+  display: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -1252,6 +1655,45 @@ a.stat-card:hover .stat-card__note {
 /* Item name in the first column */
 .table__primary {
   font-weight: var(--font-weight-bold);
+}
+
+.table-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.table-item__tile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-soft);
+  color: var(--color-primary);
+}
+
+.table-item__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.table-item__name {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.table-item__meta {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+.table .link .icon,
+.table__actions .icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
 }
 
 /* Status select inside a row: 44 px instead of 48 to keep rows compact */
@@ -1364,6 +1806,27 @@ a.pagination__link:hover {
 /* display: flex above would otherwise override the hidden attribute */
 .empty-state[hidden] {
   display: none;
+}
+
+.empty-state__icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-16);
+  height: var(--space-16);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-soft);
+  color: var(--color-primary);
+}
+
+.empty-state__title {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+}
+
+.empty-state__text {
+  max-width: var(--field-max);
+  margin-top: calc(var(--space-2) * -1);
+  color: var(--color-text-muted);
 }
 
 /* --------------------------------------------------------------------------
@@ -2197,12 +2660,14 @@ a.pagination__link:hover {
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .link__arrow,
-  .btn__arrow {
+  .btn__arrow,
+  .item-card__cta > .icon {
     transition: transform var(--duration-press) var(--ease-out);
   }
 
   .link:hover .link__arrow,
-  .btn:hover .btn__arrow {
+  .btn:hover .btn__arrow,
+  .item-card:hover .item-card__cta > .icon {
     transform: translateX(3px);
   }
 }

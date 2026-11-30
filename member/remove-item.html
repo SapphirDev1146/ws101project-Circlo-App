@@ -6,12 +6,10 @@
   <title>Remove item · Circlo</title>
   <meta name="description" content="Confirm that you want to remove an item you shared.">
 
-  <!-- Fonts (DESIGN.md 5.2) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600&display=swap">
 
-  <!-- Order matters (DESIGN.md 3.2) -->
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/layout.css">
@@ -20,7 +18,6 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Member header (DESIGN.md 7.1). Active: My activity -->
   <header class="site-header">
     <a class="logo" href="home.html">
       <span class="logo__mark"><img src="../assets/logo/logo.png" alt="" width="30" height="30"></span>
@@ -38,9 +35,6 @@
     </div>
   </header>
 
-  <!-- M8 Remove item — Confirm template (DESIGN.md 6.2, 8.8). CRUD: Delete (soft:
-       the item is hidden, the record is kept). After removing: My items with
-       "Item removed." (flow 4.3, 9.2). Sample item until data storage is decided (12.4 #1). -->
   <main id="main" class="page">
     <div class="container">
       <section class="confirm-panel" aria-labelledby="remove-title">
@@ -53,7 +47,7 @@
         <div class="confirm-panel__summary">
           <span class="confirm-panel__item">Study table</span>
           <span>To give · Zone 3</span>
-          <span class="badge badge--success">Available</span>
+          <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-check"></use></svg>Available</span>
         </div>
 
         <p class="lead">It will be hidden from Browse items. Your record is kept.</p>

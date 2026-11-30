@@ -58,7 +58,7 @@
             <span class="profile__avatar" aria-hidden="true">MS</span>
             <div class="profile__text">
               <p class="profile__name">Maria Santos</p>
-              <p class="profile__role">Member · Zone 3 <span class="badge badge--success">Active</span></p>
+              <p class="profile__role">Member · Zone 3 <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-check"></use></svg>Active</span></p>
             </div>
           </div>
 
@@ -166,9 +166,6 @@
               </li>
             </ul>
           </section>
-
-          <!-- Backend: each Accept / Decline form posts "request_id" and "decision"
-               (accept | decline), like M9. data-demo-next is for the front-end demo only. -->
           <section class="panel" aria-labelledby="incoming-title">
             <div class="page-head page-head--split">
               <div class="page-head__text">
@@ -195,7 +192,7 @@
                     <td><span class="person"><span class="person__avatar" aria-hidden="true">AC</span>Ana Cruz</span></td>
                     <td>1</td>
                     <td class="table__note">“Can I borrow it for two weeks? Our fan broke.”</td>
-                    <td><span class="badge badge--warning">Pending</span></td>
+                    <td><span class="badge badge--warning"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#hourglass"></use></svg>Pending</span></td>
                     <td>
                       <div class="table__actions">
                         <form action="requests.html" method="post" data-validate data-demo-next="requests.html?done=accepted">
@@ -216,7 +213,7 @@
                     <td><span class="person"><span class="person__avatar" aria-hidden="true">JR</span>Jun Reyes</span></td>
                     <td>1</td>
                     <td class="table__note">“For my son's schoolwork. I can pick it up this weekend.”</td>
-                    <td><span class="badge badge--warning">Pending</span></td>
+                    <td><span class="badge badge--warning"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#hourglass"></use></svg>Pending</span></td>
                     <td>
                       <div class="table__actions">
                         <form action="requests.html" method="post" data-validate data-demo-next="requests.html?done=accepted">
@@ -237,7 +234,7 @@
                     <td><span class="person"><span class="person__avatar" aria-hidden="true">ER</span>Elena Ramos</span></td>
                     <td>4</td>
                     <td class="table__note">“I can pick them up Saturday morning at the barangay hall.”</td>
-                    <td><span class="badge badge--success">Accepted</span></td>
+                    <td><span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#check"></use></svg>Accepted</span></td>
                     <td>
                       <div class="table__actions">
                         <a class="btn btn--secondary btn--sm" href="handover.html" aria-label="Record the handover of your Plastic chairs to Elena Ramos">Record handover</a>
@@ -261,7 +258,7 @@
               <ul class="attention-list">
                 <li class="attention-list__row">
                   <p class="attention-list__text">
-                    <span class="badge badge--danger">High urgency</span>
+                    <span class="badge badge--danger"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#triangle-alert"></use></svg>High urgency</span>
                     <span>Food containers for evacuees</span>
                     <span class="attention-list__meta">Flood · Needs 40 containers</span>
                   </p>
@@ -269,7 +266,7 @@
                 </li>
                 <li class="attention-list__row">
                   <p class="attention-list__text">
-                    <span class="badge badge--warning">Medium urgency</span>
+                    <span class="badge badge--warning"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-alert"></use></svg>Medium urgency</span>
                     <span>Blankets for a family of 8</span>
                     <span class="attention-list__meta">Fire · Needs 10 blankets</span>
                   </p>
@@ -277,7 +274,7 @@
                 </li>
                 <li class="attention-list__row">
                   <p class="attention-list__text">
-                    <span class="badge badge--neutral">Low urgency</span>
+                    <span class="badge badge--neutral"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-down"></use></svg>Low urgency</span>
                     <span>School supplies for children</span>
                     <span class="attention-list__meta">Flood · Needs 12 school kits</span>
                   </p>
@@ -301,21 +298,21 @@
                     <span>Your flood report for Zone 3 was verified.</span>
                     <span class="attention-list__meta">Incident report · 24 Nov 2026</span>
                   </p>
-                  <span class="badge badge--success">Verified</span>
+                  <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#shield-check"></use></svg>Verified</span>
                 </li>
                 <li class="attention-list__row">
                   <p class="attention-list__text">
                     <span>You gave your Rice cooker to Liza Ramos.</span>
                     <span class="attention-list__meta">Handover · 22 Nov 2026</span>
                   </p>
-                  <span class="badge badge--neutral">Given</span>
+                  <span class="badge badge--neutral"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#gift"></use></svg>Given</span>
                 </li>
                 <li class="attention-list__row">
                   <p class="attention-list__text">
                     <span>Your offer of 5 blankets is waiting for review.</span>
                     <span class="attention-list__meta">Donation offer · 21 Nov 2026</span>
                   </p>
-                  <span class="badge badge--warning">Pending</span>
+                  <span class="badge badge--warning"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#hourglass"></use></svg>Pending</span>
                 </li>
               </ul>
             </section>
@@ -336,43 +333,87 @@
           <a class="link" href="browse.html">Browse items <span class="link__arrow" aria-hidden="true">→</span></a>
         </div>
         <ul class="grid-items">
-          <li>
+          <li data-category="kitchen" data-type="give" data-location="zone-2">
             <a class="item-card" href="item.html">
-              <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+              <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+                <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#cooking-pot"></use></svg></span>
+              </div>
               <div class="item-card__body">
+                <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#cooking-pot"></use></svg>Kitchen</span>
                 <h3 class="item-card__title">Rice cooker</h3>
-                <p class="item-card__meta">To give · Zone 2</p>
-                <span class="badge badge--success">Available</span>
+                <p class="item-card__desc">Cooks up to 5 cups. Inner pot included.</p>
+                <ul class="item-card__meta">
+                  <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#map-pin"></use></svg>Zone 2</li>
+                  <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#gift"></use></svg>To give</li>
+                  <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-23">23 Nov</time></li>
+                </ul>
+                <div class="item-card__foot">
+                  <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                  <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-right"></use></svg></span>
+                </div>
               </div>
             </a>
           </li>
-          <li>
+          <li data-category="clothing" data-type="give" data-location="zone-5">
             <a class="item-card" href="item.html">
-              <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+              <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+                <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#shirt"></use></svg></span>
+              </div>
               <div class="item-card__body">
+                <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#shirt"></use></svg>Clothing</span>
                 <h3 class="item-card__title">Kids' raincoats, set of 3</h3>
-                <p class="item-card__meta">To give · Zone 5</p>
-                <span class="badge badge--success">Available</span>
+                <p class="item-card__desc">Sizes 4 to 8, yellow and blue.</p>
+                <ul class="item-card__meta">
+                  <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#map-pin"></use></svg>Zone 5</li>
+                  <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#gift"></use></svg>To give</li>
+                  <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-22">22 Nov</time></li>
+                </ul>
+                <div class="item-card__foot">
+                  <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                  <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-right"></use></svg></span>
+                </div>
               </div>
             </a>
           </li>
-          <li>
+          <li data-category="furniture" data-type="lend" data-location="zone-2">
             <a class="item-card" href="item.html">
-              <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+              <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+                <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#armchair"></use></svg></span>
+              </div>
               <div class="item-card__body">
+                <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#armchair"></use></svg>Furniture</span>
                 <h3 class="item-card__title">Folding camp cots, set of 2</h3>
-                <p class="item-card__meta">To lend · Zone 2</p>
-                <span class="badge badge--success">Available</span>
+                <p class="item-card__desc">Fold flat, good for evacuation centers.</p>
+                <ul class="item-card__meta">
+                  <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#map-pin"></use></svg>Zone 2</li>
+                  <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-left-right"></use></svg>To lend</li>
+                  <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-14">14 Nov</time></li>
+                </ul>
+                <div class="item-card__foot">
+                  <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                  <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-right"></use></svg></span>
+                </div>
               </div>
             </a>
           </li>
-          <li>
+          <li data-category="tools" data-type="lend" data-location="zone-1">
             <a class="item-card" href="item.html">
-              <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+              <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+                <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#wrench"></use></svg></span>
+              </div>
               <div class="item-card__body">
+                <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#wrench"></use></svg>Tools</span>
                 <h3 class="item-card__title">Power drill</h3>
-                <p class="item-card__meta">To lend · Zone 1</p>
-                <span class="badge badge--success">Available</span>
+                <p class="item-card__desc">Cordless, with two batteries and bits.</p>
+                <ul class="item-card__meta">
+                  <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#map-pin"></use></svg>Zone 1</li>
+                  <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-left-right"></use></svg>To lend</li>
+                  <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-20">20 Nov</time></li>
+                </ul>
+                <div class="item-card__foot">
+                  <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                  <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-right"></use></svg></span>
+                </div>
               </div>
             </a>
           </li>

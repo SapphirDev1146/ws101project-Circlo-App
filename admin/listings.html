@@ -106,10 +106,14 @@
         <p>Listing shown again in Browse items.</p>
       </div>
 
-      <form class="toolbar" role="search" method="get" aria-label="Search listings" data-filter-form="listing-rows">
+      <form class="toolbar toolbar--panel" role="search" method="get" aria-label="Search listings" data-filter-form="listing-rows" data-filter-live>
         <div class="field toolbar__search">
           <label class="field__label" for="q">Search listings</label>
-          <input class="field__input" type="search" id="q" name="q" placeholder="e.g. Study table or Maria">
+          <div class="search-input">
+            <svg class="icon search-input__icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#search"></use></svg>
+            <input class="field__input search-input__control" type="search" id="q" name="q" placeholder="e.g. Study table or Maria">
+            <button class="search-input__clear" type="button" aria-label="Clear search" data-search-clear hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#x"></use></svg></button>
+          </div>
         </div>
         <div class="field toolbar__filter">
           <label class="field__label" for="category">Category</label>
@@ -135,6 +139,11 @@
         <button class="btn btn--secondary" type="submit">Search</button>
       </form>
       <p class="visually-hidden" role="status" data-filter-status="listing-rows"></p>
+      <div class="results-bar">
+        <p class="results-bar__count" data-filter-count="listing-rows">5 listings</p>
+        <ul class="results-bar__chips" aria-label="Active filters" data-filter-chips="listing-rows" data-icon-href="../assets/icons/icons.svg#x"></ul>
+        <button class="link" type="button" data-filter-clear="listing-rows" hidden>Clear all</button>
+      </div>
 
       <div class="table-wrap">
         <table class="table">
@@ -152,91 +161,91 @@
           </thead>
           <tbody id="listing-rows" data-filter-list data-filter-noun="listing">
             <tr data-status="available" data-category="furniture">
-              <td class="table__primary" data-filter-text>Study table</td>
-              <td data-filter-text>Maria Santos</td>
+              <td><div class="table-item"><span class="table-item__tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#armchair"></use></svg></span><span class="table-item__text"><span class="table-item__name" data-filter-text>Study table</span></span></div></td>
+              <td><span class="person"><span class="person__avatar" aria-hidden="true">MS</span><span data-filter-text>Maria Santos</span></span></td>
               <td>Furniture</td>
-              <td>To give</td>
+              <td><span class="icon-text"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#gift"></use></svg>To give</span></td>
               <td>25 Nov 2026</td>
-              <td><span class="badge badge--success">Available</span></td>
+              <td><span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-check"></use></svg>Available</span></td>
               <td>
                 <div class="table__actions">
-                  <a class="link" href="../member/item.html" aria-label="View Study table">View</a>
+                  <a class="link" href="../member/item.html" aria-label="View Study table"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#eye"></use></svg>View</a>
                   <form action="listings.html" method="post" data-validate data-demo-next="listings.html?done=hidden">
                     <input type="hidden" name="id" value="1">
                     <input type="hidden" name="action" value="hide">
-                    <button class="link" type="submit" data-loading-label="Saving…" aria-label="Hide Study table">Hide</button>
+                    <button class="link" type="submit" data-loading-label="Saving…" aria-label="Hide Study table"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#eye-off"></use></svg>Hide</button>
                   </form>
                 </div>
               </td>
             </tr>
             <tr data-status="available" data-category="appliances">
-              <td class="table__primary" data-filter-text>Electric fan</td>
-              <td data-filter-text>Maria Santos</td>
+              <td><div class="table-item"><span class="table-item__tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#plug"></use></svg></span><span class="table-item__text"><span class="table-item__name" data-filter-text>Electric fan</span></span></div></td>
+              <td><span class="person"><span class="person__avatar" aria-hidden="true">MS</span><span data-filter-text>Maria Santos</span></span></td>
               <td>Appliances</td>
-              <td>To lend</td>
+              <td><span class="icon-text"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-left-right"></use></svg>To lend</span></td>
               <td>24 Nov 2026</td>
-              <td><span class="badge badge--success">Available</span></td>
+              <td><span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#circle-check"></use></svg>Available</span></td>
               <td>
                 <div class="table__actions">
-                  <a class="link" href="../member/item.html" aria-label="View Electric fan">View</a>
+                  <a class="link" href="../member/item.html" aria-label="View Electric fan"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#eye"></use></svg>View</a>
                   <form action="listings.html" method="post" data-validate data-demo-next="listings.html?done=hidden">
                     <input type="hidden" name="id" value="2">
                     <input type="hidden" name="action" value="hide">
-                    <button class="link" type="submit" data-loading-label="Saving…" aria-label="Hide Electric fan">Hide</button>
+                    <button class="link" type="submit" data-loading-label="Saving…" aria-label="Hide Electric fan"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#eye-off"></use></svg>Hide</button>
                   </form>
                 </div>
               </td>
             </tr>
             <tr data-status="reserved" data-category="kitchen">
-              <td class="table__primary" data-filter-text>Rice cooker</td>
-              <td data-filter-text>Paolo Lim</td>
+              <td><div class="table-item"><span class="table-item__tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#cooking-pot"></use></svg></span><span class="table-item__text"><span class="table-item__name" data-filter-text>Rice cooker</span></span></div></td>
+              <td><span class="person"><span class="person__avatar" aria-hidden="true">PL</span><span data-filter-text>Paolo Lim</span></span></td>
               <td>Kitchen</td>
-              <td>To give</td>
+              <td><span class="icon-text"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#gift"></use></svg>To give</span></td>
               <td>23 Nov 2026</td>
-              <td><span class="badge badge--warning">Reserved</span></td>
+              <td><span class="badge badge--warning"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#clock"></use></svg>Reserved</span></td>
               <td>
                 <div class="table__actions">
-                  <a class="link" href="../member/item.html" aria-label="View Rice cooker">View</a>
+                  <a class="link" href="../member/item.html" aria-label="View Rice cooker"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#eye"></use></svg>View</a>
                   <form action="listings.html" method="post" data-validate data-demo-next="listings.html?done=hidden">
                     <input type="hidden" name="id" value="3">
                     <input type="hidden" name="action" value="hide">
-                    <button class="link" type="submit" data-loading-label="Saving…" aria-label="Hide Rice cooker">Hide</button>
+                    <button class="link" type="submit" data-loading-label="Saving…" aria-label="Hide Rice cooker"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#eye-off"></use></svg>Hide</button>
                   </form>
                 </div>
               </td>
             </tr>
             <tr data-status="lent" data-category="tools">
-              <td class="table__primary" data-filter-text>Power drill</td>
-              <td data-filter-text>Ben Tan</td>
+              <td><div class="table-item"><span class="table-item__tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#wrench"></use></svg></span><span class="table-item__text"><span class="table-item__name" data-filter-text>Power drill</span></span></div></td>
+              <td><span class="person"><span class="person__avatar" aria-hidden="true">BT</span><span data-filter-text>Ben Tan</span></span></td>
               <td>Tools</td>
-              <td>To lend</td>
+              <td><span class="icon-text"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-left-right"></use></svg>To lend</span></td>
               <td>20 Nov 2026</td>
-              <td><span class="badge badge--neutral">Lent</span></td>
+              <td><span class="badge badge--neutral"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#arrow-left-right"></use></svg>Lent</span></td>
               <td>
                 <div class="table__actions">
-                  <a class="link" href="../member/item.html" aria-label="View Power drill">View</a>
+                  <a class="link" href="../member/item.html" aria-label="View Power drill"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#eye"></use></svg>View</a>
                   <form action="listings.html" method="post" data-validate data-demo-next="listings.html?done=hidden">
                     <input type="hidden" name="id" value="4">
                     <input type="hidden" name="action" value="hide">
-                    <button class="link" type="submit" data-loading-label="Saving…" aria-label="Hide Power drill">Hide</button>
+                    <button class="link" type="submit" data-loading-label="Saving…" aria-label="Hide Power drill"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#eye-off"></use></svg>Hide</button>
                   </form>
                 </div>
               </td>
             </tr>
             <tr data-status="hidden" data-category="furniture">
-              <td class="table__primary" data-filter-text>Old mattress</td>
-              <td data-filter-text>Carlo Diaz</td>
+              <td><div class="table-item"><span class="table-item__tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#armchair"></use></svg></span><span class="table-item__text"><span class="table-item__name" data-filter-text>Old mattress</span></span></div></td>
+              <td><span class="person"><span class="person__avatar" aria-hidden="true">CD</span><span data-filter-text>Carlo Diaz</span></span></td>
               <td>Furniture</td>
-              <td>To give</td>
+              <td><span class="icon-text"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#gift"></use></svg>To give</span></td>
               <td>14 Nov 2026</td>
-              <td><span class="badge badge--neutral">Hidden</span></td>
+              <td><span class="badge badge--neutral"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#eye-off"></use></svg>Hidden</span></td>
               <td>
                 <div class="table__actions">
-                  <a class="link" href="../member/item.html" aria-label="View Old mattress">View</a>
+                  <a class="link" href="../member/item.html" aria-label="View Old mattress"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#eye"></use></svg>View</a>
                   <form action="listings.html" method="post" data-validate data-demo-next="listings.html?done=shown">
                     <input type="hidden" name="id" value="5">
                     <input type="hidden" name="action" value="show">
-                    <button class="link" type="submit" data-loading-label="Saving…" aria-label="Show Old mattress">Show</button>
+                    <button class="link" type="submit" data-loading-label="Saving…" aria-label="Show Old mattress"><svg class="icon" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#eye"></use></svg>Show</button>
                   </form>
                 </div>
               </td>
@@ -245,7 +254,9 @@
         </table>
       </div>
       <div class="empty-state" data-filter-empty="listing-rows" hidden>
-        <p class="lead">No listings match your search.</p>
+        <span class="empty-state__icon"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="../assets/icons/icons.svg#search-x"></use></svg></span>
+        <h2 class="empty-state__title">No listings match your search</h2>
+        <p class="empty-state__text">Try an item or owner name, or remove a filter.</p>
         <a class="btn btn--secondary" href="listings.html">Clear filters</a>
       </div>
     </main>

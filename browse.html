@@ -43,10 +43,14 @@
         <p class="lead">Find things your neighbors are ready to give or lend.</p>
       </div>
 
-      <form class="toolbar" role="search" action="browse.html" method="get" aria-label="Search items" data-filter-form="items-list">
+      <form class="toolbar toolbar--panel" role="search" action="browse.html" method="get" aria-label="Search items" data-filter-form="items-list" data-filter-live>
         <div class="field toolbar__search">
           <label class="field__label" for="q">Search items</label>
-          <input class="field__input" type="search" id="q" name="q" placeholder="e.g. Study table">
+          <div class="search-input">
+            <svg class="icon search-input__icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#search"></use></svg>
+            <input class="field__input search-input__control" type="search" id="q" name="q" placeholder="e.g. Study table">
+            <button class="search-input__clear" type="button" aria-label="Clear search" data-search-clear hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#x"></use></svg></button>
+          </div>
         </div>
         <div class="field toolbar__filter">
           <label class="field__label" for="category">Category</label>
@@ -88,131 +92,270 @@
            match the toolbar select values. -->
       <h2 class="visually-hidden" id="items-title">Items</h2>
       <p class="visually-hidden" role="status" data-filter-status="items-list"></p>
+      <div class="results-bar">
+        <p class="results-bar__count" data-filter-count="items-list">12 items</p>
+        <ul class="results-bar__chips" aria-label="Active filters" data-filter-chips="items-list" data-icon-href="assets/icons/icons.svg#x"></ul>
+        <button class="link" type="button" data-filter-clear="items-list" hidden>Clear all</button>
+      </div>
       <ul class="grid-items" id="items-list" aria-labelledby="items-title" data-filter-list data-filter-noun="item">
         <li data-category="furniture" data-type="give" data-location="zone-3">
           <a class="item-card" href="item.html">
-            <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+            <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+              <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#armchair"></use></svg></span>
+            </div>
             <div class="item-card__body">
+              <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#armchair"></use></svg>Furniture</span>
               <h3 class="item-card__title">Study table</h3>
-              <p class="item-card__meta">To give · Zone 3</p>
-              <span class="badge badge--success">Available</span>
+              <p class="item-card__desc">Wooden, fits a small room.</p>
+              <ul class="item-card__meta">
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#map-pin"></use></svg>Zone 3</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#gift"></use></svg>To give</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-25">25 Nov</time></li>
+              </ul>
+              <div class="item-card__foot">
+                <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-right"></use></svg></span>
+              </div>
             </div>
           </a>
         </li>
         <li data-category="appliances" data-type="lend" data-location="zone-1">
           <a class="item-card" href="item.html">
-            <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+            <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+              <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#plug"></use></svg></span>
+            </div>
             <div class="item-card__body">
+              <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#plug"></use></svg>Appliances</span>
               <h3 class="item-card__title">Electric fan</h3>
-              <p class="item-card__meta">To lend · Zone 1</p>
-              <span class="badge badge--warning">Reserved</span>
+              <p class="item-card__desc">Stand fan with three speeds. Works well.</p>
+              <ul class="item-card__meta">
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#map-pin"></use></svg>Zone 1</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-left-right"></use></svg>To lend</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-24">24 Nov</time></li>
+              </ul>
+              <div class="item-card__foot">
+                <span class="badge badge--warning"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#clock"></use></svg>Reserved</span>
+                <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-right"></use></svg></span>
+              </div>
             </div>
           </a>
         </li>
         <li data-category="kitchen" data-type="give" data-location="zone-2">
           <a class="item-card" href="item.html">
-            <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+            <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+              <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#cooking-pot"></use></svg></span>
+            </div>
             <div class="item-card__body">
+              <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#cooking-pot"></use></svg>Kitchen</span>
               <h3 class="item-card__title">Rice cooker</h3>
-              <p class="item-card__meta">To give · Zone 2</p>
-              <span class="badge badge--success">Available</span>
+              <p class="item-card__desc">Cooks up to 5 cups. Inner pot included.</p>
+              <ul class="item-card__meta">
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#map-pin"></use></svg>Zone 2</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#gift"></use></svg>To give</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-23">23 Nov</time></li>
+              </ul>
+              <div class="item-card__foot">
+                <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-right"></use></svg></span>
+              </div>
             </div>
           </a>
         </li>
         <li data-category="clothing" data-type="give" data-location="zone-5">
           <a class="item-card" href="item.html">
-            <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+            <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+              <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#shirt"></use></svg></span>
+            </div>
             <div class="item-card__body">
+              <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#shirt"></use></svg>Clothing</span>
               <h3 class="item-card__title">Kids' raincoats, set of 3</h3>
-              <p class="item-card__meta">To give · Zone 5</p>
-              <span class="badge badge--success">Available</span>
+              <p class="item-card__desc">Sizes 4 to 8, yellow and blue.</p>
+              <ul class="item-card__meta">
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#map-pin"></use></svg>Zone 5</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#gift"></use></svg>To give</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-22">22 Nov</time></li>
+              </ul>
+              <div class="item-card__foot">
+                <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-right"></use></svg></span>
+              </div>
             </div>
           </a>
         </li>
         <li data-category="furniture" data-type="lend" data-location="zone-2">
           <a class="item-card" href="item.html">
-            <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+            <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+              <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#armchair"></use></svg></span>
+            </div>
             <div class="item-card__body">
+              <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#armchair"></use></svg>Furniture</span>
               <h3 class="item-card__title">Plastic chairs, set of 4</h3>
-              <p class="item-card__meta">To lend · Zone 2</p>
-              <span class="badge badge--success">Available</span>
+              <p class="item-card__desc">Good for parties and meetings.</p>
+              <ul class="item-card__meta">
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#map-pin"></use></svg>Zone 2</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-left-right"></use></svg>To lend</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-22">22 Nov</time></li>
+              </ul>
+              <div class="item-card__foot">
+                <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-right"></use></svg></span>
+              </div>
             </div>
           </a>
         </li>
         <li data-category="books-school" data-type="give" data-location="zone-4">
           <a class="item-card" href="item.html">
-            <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+            <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+              <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#book-open"></use></svg></span>
+            </div>
             <div class="item-card__body">
+              <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#book-open"></use></svg>Books and school</span>
               <h3 class="item-card__title">Grade 5 textbooks</h3>
-              <p class="item-card__meta">To give · Zone 4</p>
-              <span class="badge badge--success">Available</span>
+              <p class="item-card__desc">Math, Science and English, 2025 edition.</p>
+              <ul class="item-card__meta">
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#map-pin"></use></svg>Zone 4</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#gift"></use></svg>To give</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-21">21 Nov</time></li>
+              </ul>
+              <div class="item-card__foot">
+                <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-right"></use></svg></span>
+              </div>
             </div>
           </a>
         </li>
         <li data-category="tools" data-type="lend" data-location="zone-1">
           <a class="item-card" href="item.html">
-            <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+            <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+              <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#wrench"></use></svg></span>
+            </div>
             <div class="item-card__body">
+              <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#wrench"></use></svg>Tools</span>
               <h3 class="item-card__title">Power drill</h3>
-              <p class="item-card__meta">To lend · Zone 1</p>
-              <span class="badge badge--success">Available</span>
+              <p class="item-card__desc">Cordless, with two batteries and bits.</p>
+              <ul class="item-card__meta">
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#map-pin"></use></svg>Zone 1</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-left-right"></use></svg>To lend</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-20">20 Nov</time></li>
+              </ul>
+              <div class="item-card__foot">
+                <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-right"></use></svg></span>
+              </div>
             </div>
           </a>
         </li>
         <li data-category="baby-kids" data-type="give" data-location="zone-3">
           <a class="item-card" href="item.html">
-            <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+            <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+              <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#baby"></use></svg></span>
+            </div>
             <div class="item-card__body">
+              <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#baby"></use></svg>Baby and kids</span>
               <h3 class="item-card__title">Baby stroller</h3>
-              <p class="item-card__meta">To give · Zone 3</p>
-              <span class="badge badge--warning">Reserved</span>
+              <p class="item-card__desc">Folds flat. Rain cover included.</p>
+              <ul class="item-card__meta">
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#map-pin"></use></svg>Zone 3</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#gift"></use></svg>To give</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-19">19 Nov</time></li>
+              </ul>
+              <div class="item-card__foot">
+                <span class="badge badge--warning"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#clock"></use></svg>Reserved</span>
+                <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-right"></use></svg></span>
+              </div>
             </div>
           </a>
         </li>
         <li data-category="kitchen" data-type="give" data-location="zone-4">
           <a class="item-card" href="item.html">
-            <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+            <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+              <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#cooking-pot"></use></svg></span>
+            </div>
             <div class="item-card__body">
+              <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#cooking-pot"></use></svg>Kitchen</span>
               <h3 class="item-card__title">Cooking pots, set of 3</h3>
-              <p class="item-card__meta">To give · Zone 4</p>
-              <span class="badge badge--success">Available</span>
+              <p class="item-card__desc">Stainless steel, small to large.</p>
+              <ul class="item-card__meta">
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#map-pin"></use></svg>Zone 4</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#gift"></use></svg>To give</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-18">18 Nov</time></li>
+              </ul>
+              <div class="item-card__foot">
+                <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-right"></use></svg></span>
+              </div>
             </div>
           </a>
         </li>
         <li data-category="tools" data-type="lend" data-location="zone-5">
           <a class="item-card" href="item.html">
-            <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+            <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+              <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#wrench"></use></svg></span>
+            </div>
             <div class="item-card__body">
+              <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#wrench"></use></svg>Tools</span>
               <h3 class="item-card__title">Folding ladder</h3>
-              <p class="item-card__meta">To lend · Zone 5</p>
-              <span class="badge badge--success">Available</span>
+              <p class="item-card__desc">Six steps, aluminum, light to carry.</p>
+              <ul class="item-card__meta">
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#map-pin"></use></svg>Zone 5</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-left-right"></use></svg>To lend</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-17">17 Nov</time></li>
+              </ul>
+              <div class="item-card__foot">
+                <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-right"></use></svg></span>
+              </div>
             </div>
           </a>
         </li>
         <li data-category="clothing" data-type="give" data-location="zone-1">
           <a class="item-card" href="item.html">
-            <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+            <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+              <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#shirt"></use></svg></span>
+            </div>
             <div class="item-card__body">
+              <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#shirt"></use></svg>Clothing</span>
               <h3 class="item-card__title">School uniforms, size 10</h3>
-              <p class="item-card__meta">To give · Zone 1</p>
-              <span class="badge badge--success">Available</span>
+              <p class="item-card__desc">Two sets, washed and ironed.</p>
+              <ul class="item-card__meta">
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#map-pin"></use></svg>Zone 1</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#gift"></use></svg>To give</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-16">16 Nov</time></li>
+              </ul>
+              <div class="item-card__foot">
+                <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-right"></use></svg></span>
+              </div>
             </div>
           </a>
         </li>
         <li data-category="furniture" data-type="give" data-location="zone-2">
           <a class="item-card" href="item.html">
-            <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+            <div class="item-card__photo" role="img" aria-label="Photo coming soon">
+              <span class="item-card__glyph"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#armchair"></use></svg></span>
+            </div>
             <div class="item-card__body">
+              <span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#armchair"></use></svg>Furniture</span>
               <h3 class="item-card__title">Bookshelf</h3>
-              <p class="item-card__meta">To give · Zone 2</p>
-              <span class="badge badge--success">Available</span>
+              <p class="item-card__desc">Five shelves, light wood.</p>
+              <ul class="item-card__meta">
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#map-pin"></use></svg>Zone 2</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#gift"></use></svg>To give</li>
+                <li><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#calendar"></use></svg><time datetime="2026-11-15">15 Nov</time></li>
+              </ul>
+              <div class="item-card__foot">
+                <span class="badge badge--success"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#circle-check"></use></svg>Available</span>
+                <span class="item-card__cta">View item<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-right"></use></svg></span>
+              </div>
             </div>
           </a>
         </li>
       </ul>
 
       <div class="empty-state" data-filter-empty="items-list" hidden>
-        <p class="lead">No items match your search.</p>
+        <span class="empty-state__icon"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#search-x"></use></svg></span>
+        <h2 class="empty-state__title">No items match your search</h2>
+        <p class="empty-state__text">Try another word, or remove a filter to see more items.</p>
         <a class="btn btn--secondary" href="browse.html">Clear filters</a>
       </div>
 

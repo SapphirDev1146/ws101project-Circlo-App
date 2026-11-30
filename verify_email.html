@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify your email · Circlo</title>
+  <meta name="description" content="Enter the 6-digit code we emailed you to finish setting up your Circlo account.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600&display=swap">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="logo" href="index.html">
+      <span class="logo__mark"><img src="assets/logo/logo.png" alt="" width="30" height="30"></span>
+      <span class="logo__text">Circlo</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a class="site-nav__link" href="index.html">Home</a>
+      <a class="site-nav__link" href="browse.html">Browse items</a>
+      <a class="site-nav__link" href="disaster-help.html">Disaster help</a>
+    </nav>
+    <div class="account-nav">
+      <a class="site-nav__link" href="login.html">Log in</a>
+      <a class="btn btn--primary" href="signup.html">Sign up</a>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="container">
+      <section class="auth-card" aria-labelledby="verify-title">
+
+        <span class="auth-card__icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
+        </span>
+
+        <!-- Backend: print the address the code went to (masked is fine, DESIGN.md 12.4 #19). -->
+        <div class="page-head">
+          <h1 id="verify-title">Check your email</h1>
+          <p class="lead">We sent a 6-digit code to <strong>m•••a@example.com</strong>.</p>
+        </div>
+
+        <!-- One banner shows at a time. The backend removes "hidden" from the one it needs,
+             or sends ?done=WORD (js/flash.js). js/otp.js reacts to the one that is showing. -->
+        <div class="alert alert--success" role="status" data-flash="sent" hidden>
+          <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="m6.5 10.25 2.25 2.25 4.75-4.75"/></svg>
+          <p><strong>Your account is created.</strong> Check your inbox for the code to finish signing up.</p>
+        </div>
+
+        <div class="alert" role="status" data-flash="unverified" hidden>
+          <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6h.01"/></svg>
+          <p><strong>Verify your email to finish logging in.</strong> Enter the code we sent when you signed up, or send a new one.</p>
+        </div>
+
+        <div class="alert alert--success" role="status" data-flash="resent" hidden>
+          <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="m6.5 10.25 2.25 2.25 4.75-4.75"/></svg>
+          <p><strong>A new code is on its way.</strong> Use the newest email. Older codes no longer work.</p>
+        </div>
+
+        <div class="alert alert--error" role="alert" data-flash="invalid" hidden>
+          <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v5M10 14h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <p><strong>That code doesn't match.</strong> Check the email and try again.</p>
+        </div>
+
+        <div class="alert alert--error" role="alert" data-flash="expired" hidden>
+          <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v5M10 14h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <p><strong>This code has expired.</strong> Send a new one below.</p>
+        </div>
+
+        <div class="alert alert--success" role="status" data-flash="verified" hidden>
+          <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="m6.5 10.25 2.25 2.25 4.75-4.75"/></svg>
+          <p><strong>Your email is verified.</strong> Taking you to Circlo…</p>
+        </div>
+
+        <!-- Backend: POST field "otp" (6 digits, joined by js/otp.js). Check it on the server;
+             on success send the member on, otherwise show "invalid" or "expired".
+             data-demo-next is for the front-end demo only: remove it when the backend checks the code. -->
+        <form class="auth-card__form" action="verify_email.html" method="post"
+              data-otp-form data-demo-next="member/home.html">
+          <fieldset class="field field--group">
+            <legend class="field__legend">6-digit code (required)</legend>
+            <div class="otp__digits">
+              <input class="field__input otp__digit" type="text" id="otp-1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Digit 1 of 6" aria-describedby="otp-help otp-error">
+              <input class="field__input otp__digit" type="text" id="otp-2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Digit 2 of 6" aria-describedby="otp-help otp-error">
+              <input class="field__input otp__digit" type="text" id="otp-3" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Digit 3 of 6" aria-describedby="otp-help otp-error">
+              <input class="field__input otp__digit" type="text" id="otp-4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Digit 4 of 6" aria-describedby="otp-help otp-error">
+              <input class="field__input otp__digit" type="text" id="otp-5" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Digit 5 of 6" aria-describedby="otp-help otp-error">
+              <input class="field__input otp__digit" type="text" id="otp-6" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Digit 6 of 6" aria-describedby="otp-help otp-error">
+            </div>
+            <p class="field__help" id="otp-help">The code expires in 10 minutes. You can paste it.</p>
+            <p class="field__error" id="otp-error" hidden>
+              <svg class="field__error-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v5M10 14h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span class="field__error-text"></span>
+            </p>
+          </fieldset>
+          <input type="hidden" name="otp" value="" data-otp-value>
+
+          <button class="btn btn--primary" type="submit"
+                  data-loading-label="Checking…" data-done-label="Opening Circlo…">Verify email</button>
+        </form>
+
+        <!-- Backend: POST field "action" = "resend". Send a new code, then show the "resent" banner.
+             data-resend-wait is the cooldown in seconds. data-demo-resend is for the front-end demo only. -->
+        <form class="otp__resend" action="verify_email.html" method="post"
+              data-otp-resend data-resend-wait="60" data-demo-resend>
+          <input type="hidden" name="action" value="resend">
+          <span>Didn't get it?</span>
+          <button class="link" type="submit" data-otp-resend-button>Resend code<span data-otp-timer-wrap hidden> in <span class="otp__timer" data-otp-timer>1:00</span></span></button>
+          <p class="visually-hidden" role="status" data-otp-announce></p>
+        </form>
+
+        <p class="auth-card__switch">Wrong email? <a class="link" href="signup.html">Sign up again</a></p>
+
+        <p class="section-note">Demo: 000000 shows a wrong code and 111111 an expired one. Any other 6 digits verifies.</p>
+
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <svg class="site-footer__rings" viewBox="0 0 400 400" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="200" cy="200" r="70"/><circle cx="200" cy="200" r="115"/><circle cx="200" cy="200" r="158"/><circle cx="200" cy="200" r="198"/></svg>
+    <div class="container">
+      <div class="site-footer__inner">
+        <div class="site-footer__brand">
+          <a class="logo logo--on-dark" href="index.html">
+            <span class="logo__mark"><img src="assets/logo/logo.png" alt="" width="30" height="30"></span>
+            <span class="logo__text">Circlo</span>
+          </a>
+          <p class="site-footer__tagline">Sharing and disaster help for your neighborhood.</p>
+        </div>
+        <nav aria-labelledby="footer-explore">
+          <h2 class="site-footer__heading" id="footer-explore">Explore</h2>
+          <ul class="site-footer__nav">
+            <li><a class="site-footer__link" href="index.html">Home</a></li>
+            <li><a class="site-footer__link" href="browse.html">Browse items</a></li>
+            <li><a class="site-footer__link" href="disaster-help.html">Disaster help</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-account">
+          <h2 class="site-footer__heading" id="footer-account">Your account</h2>
+          <ul class="site-footer__nav">
+            <li><a class="site-footer__link" href="login.html">Log in</a></li>
+            <li><a class="site-footer__link" href="signup.html">Sign up</a></li>
+          </ul>
+        </nav>
+        <div class="site-footer__note">
+          <svg class="site-footer__note-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="M10 6v4.5M10 13.75v.01"/></svg>
+          <p><strong>Circlo is not an emergency response service.</strong> If someone is in danger, call your local emergency number first.</p>
+        </div>
+      </div>
+      <div class="site-footer__bar">
+        <p>© 2026 Circlo · A WS 101 community project</p>
+        <a class="site-footer__link" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/flash.js"></script>
+  <script src="js/otp.js"></script>
+</body>
+</html>
