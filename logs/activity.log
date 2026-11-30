@@ -1,0 +1,12 @@
+2026-11-30 15:52:58	1	auth	Logged in	Maria Santos logged in
+2026-11-30 15:52:59	5	auth	Logged in	Liza Ramos logged in
+2026-11-30 15:54:32	1	auth	Logged in	Maria Santos logged in
+2026-11-30 16:01:09	5	auth	Logged in	Liza Ramos logged in
+2026-11-30 16:12:54	5	auth	Logged out	Liza Ramos logged out
+2026-11-30 16:14:28	7	auth	Signed up	Mark Angelo Amimita created an account
+2026-11-30 16:14:52	7	auth	Verified email	Mark Angelo Amimita verified their email
+2026-11-30T16:54:55+01:00 actor=2 Posted an item items#16 Desk lamp
+2026-11-30T16:59:39+01:00 actor=10 Created an account admin#10 john.pork@gmail.com
+2026-11-30T17:00:32+01:00 actor=11 Created an account admin#11 amimita.markangelo0326@gmail.com
+2026-11-30T17:05:31+01:00 actor=12 Created an account admin#12 markkun0326@gmail.com
+2026-11-30T17:07:04+01:00 actor=12 Verified an email admin#12 m•••6@gmail.com

@@ -1,0 +1,244 @@
+<?php
+/**
+ * Shared page chrome. Markup matches the existing visitor, member, and admin headers.
+ */
+
+function html_head(string $title, string $description, string $base): void
+{
+    echo '<!DOCTYPE html><html lang="en"><head>';
+    echo '<meta charset="UTF-8">';
+    echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
+    echo '<title>' . e($title) . '</title>';
+    echo '<meta name="description" content="' . e($description) . '">';
+    echo '<link rel="preconnect" href="https://fonts.googleapis.com">';
+    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
+    echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600&display=swap">';
+    echo '<link rel="stylesheet" href="' . e($base) . 'css/tokens.css">';
+    echo '<link rel="stylesheet" href="' . e($base) . 'css/base.css">';
+    echo '<link rel="stylesheet" href="' . e($base) . 'css/layout.css">';
+    echo '<link rel="stylesheet" href="' . e($base) . 'css/components.css">';
+    echo '</head><body>';
+    echo '<a class="skip-link" href="#main">Skip to content</a>';
+}
+
+function html_end(array $scripts): void
+{
+    foreach ($scripts as $script) {
+        echo '<script src="' . e($script) . '"></script>';
+    }
+    echo '</body></html>';
+}
+
+function nav_link(string $href, string $label, bool $active): string
+{
+    $class = $active ? 'site-nav__link is-active' : 'site-nav__link';
+    $current = $active ? ' aria-current="page"' : '';
+    return '<a class="' . $class . '" href="' . e($href) . '"' . $current . '>' . e($label) . '</a>';
+}
+
+function render_header_visitor(string $active): void
+{
+    echo '<header class="site-header">';
+    echo '<a class="logo" href="index.php"><span class="logo__mark"><img src="assets/logo/logo.png" alt="" width="30" height="30"></span><span class="logo__text">Circlo</span></a>';
+    echo '<nav class="site-nav" aria-label="Main">';
+    echo nav_link('index.php', 'Home', $active === 'home');
+    echo nav_link('browse.php', 'Browse items', $active === 'browse');
+    echo nav_link('disaster-help.php', 'Disaster help', $active === 'disaster');
+    echo '</nav><div class="account-nav">';
+    echo '<a class="site-nav__link" href="login.php">Log in</a>';
+    echo '<a class="btn btn--primary" href="signup.php">Sign up</a>';
+    echo '</div></header>';
+}
+
+function render_header_member(string $area, string $active): void
+{
+    $root = $area === 'member' ? '../' : '';
+    $home = $area === 'member' ? 'home.php' : 'member/home.php';
+    $browse = $area === 'member' ? 'browse.php' : ($area === 'root' ? 'browse.php' : '../member/browse.php');
+    $disaster = $area === 'member' ? 'disaster-help.php' : ($area === 'root' ? 'disaster-help.php' : '../member/disaster-help.php');
+    $post = $area === 'member' ? 'post-item.php' : 'member/post-item.php';
+    $activity = $area === 'member' ? 'my-items.php' : 'member/my-items.php';
+    $logout = $root . 'logout.php';
+    $logo = $home;
+    echo '<header class="site-header">';
+    echo '<a class="logo" href="' . e($logo) . '"><span class="logo__mark"><img src="' . e($root) . 'assets/logo/logo.png" alt="" width="30" height="30"></span><span class="logo__text">Circlo</span></a>';
+    echo '<nav class="site-nav" aria-label="Main">';
+    echo nav_link($home, 'Home', $active === 'home');
+    echo nav_link($browse, 'Browse items', $active === 'browse');
+    echo nav_link($disaster, 'Disaster help', $active === 'disaster');
+    echo '</nav><div class="account-nav">';
+    echo '<a class="btn btn--primary" href="' . e($post) . '">Post item</a>';
+    echo '<a class="site-nav__link" href="' . e($activity) . '">My activity</a>';
+    echo '<a class="site-nav__link site-nav__link--strong" href="' . e($logout) . '">Log out</a>';
+    echo '</div></header>';
+}
+
+function render_header_admin(string $area, string $active): void
+{
+    $root = $area === 'root' ? '' : '../';
+    $home = $area === 'admin' ? '../member/home.php' : 'member/home.php';
+    $browse = $area === 'admin' ? '../member/browse.php' : 'member/browse.php';
+    $disaster = $area === 'admin' ? '../member/disaster-help.php' : 'member/disaster-help.php';
+    $activity = $area === 'admin' ? '../member/my-items.php' : 'member/my-items.php';
+    $adminHome = $area === 'admin' ? 'index.php' : 'admin/index.php';
+    $logout = $root . 'logout.php';
+    echo '<header class="site-header">';
+    echo '<a class="logo" href="' . e($adminHome) . '"><span class="logo__mark"><img src="' . e($root) . 'assets/logo/logo.png" alt="" width="30" height="30"></span><span class="logo__text">Circlo</span></a>';
+    echo '<nav class="site-nav" aria-label="Main">';
+    echo nav_link($home, 'Home', $active === 'home');
+    echo nav_link($browse, 'Browse items', $active === 'browse');
+    echo nav_link($disaster, 'Disaster help', $active === 'disaster');
+    echo '</nav><div class="account-nav">';
+    echo '<a class="site-nav__link" href="' . e($activity) . '">My activity</a>';
+    echo '<a class="site-nav__link site-nav__link--strong" href="' . e($logout) . '">Log out</a>';
+    echo '</div></header>';
+}
+
+function render_public_header(string $active): void
+{
+    $user = current_user();
+    if ($user && $user['role'] === 'admin') {
+        render_header_admin('root', $active);
+        return;
+    }
+    if ($user) {
+        render_header_member('root', $active);
+        return;
+    }
+    render_header_visitor($active);
+}
+
+function render_footer(string $base): void
+{
+    $root = $base;
+    echo '<footer class="site-footer">';
+    echo '<svg class="site-footer__rings" viewBox="0 0 400 400" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="200" cy="200" r="70"/><circle cx="200" cy="200" r="115"/><circle cx="200" cy="200" r="158"/><circle cx="200" cy="200" r="198"/></svg>';
+    echo '<div class="container"><div class="site-footer__inner"><div class="site-footer__brand">';
+    echo '<a class="logo logo--on-dark" href="' . e($root) . 'index.php"><span class="logo__mark"><img src="' . e($root) . 'assets/logo/logo.png" alt="" width="30" height="30"></span><span class="logo__text">Circlo</span></a>';
+    echo '<p class="site-footer__tagline">Sharing and disaster help for your neighborhood.</p></div>';
+    echo '<nav aria-labelledby="footer-explore"><h2 class="site-footer__heading" id="footer-explore">Explore</h2><ul class="site-footer__nav">';
+    echo '<li><a class="site-footer__link" href="' . e($root) . 'index.php">Home</a></li>';
+    echo '<li><a class="site-footer__link" href="' . e($root) . 'browse.php">Browse items</a></li>';
+    echo '<li><a class="site-footer__link" href="' . e($root) . 'disaster-help.php">Disaster help</a></li>';
+    echo '</ul></nav><nav aria-labelledby="footer-account"><h2 class="site-footer__heading" id="footer-account">Your account</h2><ul class="site-footer__nav">';
+    echo '<li><a class="site-footer__link" href="' . e($root) . 'login.php">Log in</a></li>';
+    echo '<li><a class="site-footer__link" href="' . e($root) . 'signup.php">Sign up</a></li>';
+    echo '</ul></nav><div class="site-footer__note">';
+    echo '<svg class="site-footer__note-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="M10 6v4.5M10 13.75v.01"/></svg>';
+    echo '<p><strong>Circlo is not an emergency response service.</strong> If someone is in danger, call your local emergency number first.</p></div></div>';
+    echo '<div class="site-footer__bar"><p>© 2026 Circlo · A WS 101 community project</p>';
+    echo '<a class="site-footer__link" href="#main">Back to top <span aria-hidden="true">↑</span></a></div></div></footer>';
+}
+
+function render_admin_sidebar(string $active): void
+{
+    $items = [
+        'overview' => ['index.php', 'Overview', '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/>'],
+        'users' => ['users.php', 'Users', '<circle cx="10" cy="7" r="3.5"/><path d="M3.5 17a6.5 6.5 0 0 1 13 0"/>'],
+        'categories' => ['categories.php', 'Categories', '<path d="M3 3h7l7 7-7 7-7-7V3z"/><circle cx="7" cy="7" r="1"/>'],
+        'listings' => ['listings.php', 'Item listings', '<path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5v-7z"/><path d="M3 6.5 10 10l7-3.5M10 10v7"/>'],
+        'incidents' => ['incidents.php', 'Incidents', '<path d="M10 3 2.5 16.5h15L10 3z"/><path d="M10 8.5v3.5M10 14.25v.01"/>'],
+        'assistance' => ['assistance.php', 'Assistance requests', '<path d="M10 16.5S3 12.4 3 7.75A3.75 3.75 0 0 1 10 5.9a3.75 3.75 0 0 1 7 1.85c0 4.65-7 8.75-7 8.75z"/>'],
+        'donations' => ['donations.php', 'Donation offers', '<rect x="3" y="8" width="14" height="9" rx="1"/><path d="M2.5 5.5h15V8h-15zM10 5.5V17"/><path d="M10 5.5C8.5 2.5 5.5 3 6.5 5.5M10 5.5c1.5-3 4.5-2.5 3.5 0"/>'],
+        'activity' => ['activity-log.php', 'Activity log', '<path d="M3.5 10a6.5 6.5 0 1 0 2-4.7"/><path d="M3 3v3.5h3.5"/><path d="M10 6.5V10l2.5 1.5"/>'],
+    ];
+    echo '<aside class="admin-sidebar" aria-label="Admin"><nav aria-label="Admin pages"><ul class="admin-sidebar__list">';
+    foreach ($items as $key => $item) {
+        $current = $key === $active ? ' aria-current="page"' : '';
+        echo '<li><a class="admin-sidebar__link" href="' . e($item[0]) . '"' . $current . '>';
+        echo '<svg class="admin-sidebar__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' . $item[2] . '</svg>';
+        echo e($item[1]) . '</a></li>';
+    }
+    echo '</ul></nav></aside>';
+}
+
+function begin_admin(string $active): void
+{
+    echo '<div class="admin-layout">';
+    render_admin_sidebar($active);
+    echo '<main id="main" class="admin-content">';
+}
+
+function end_admin(): void
+{
+    echo '</main></div>';
+}
+
+function member_tabs(string $current): void
+{
+    $tabs = [
+        'items' => ['my-items.php', 'My items'],
+        'requests' => ['requests.php', 'Requests'],
+        'handover' => ['handover.php', 'Handovers'],
+        'donations' => ['donations-reports.php', 'Donations and reports'],
+    ];
+    echo '<nav class="tabs" aria-label="My activity"><ul class="tabs__list">';
+    foreach ($tabs as $key => $tab) {
+        $currentAttr = $key === $current ? ' aria-current="page"' : '';
+        echo '<li><a class="tabs__link" href="' . e($tab[0]) . '"' . $currentAttr . '>' . e($tab[1]) . '</a></li>';
+    }
+    echo '</ul></nav>';
+}
+
+function zone_options(string $field, bool $placeholder = true): void
+{
+    if ($placeholder) {
+        echo '<option value="">Select a zone</option>';
+    } else {
+        echo '<option value="">All locations</option>';
+    }
+    foreach (zones() as $value => $label) {
+        echo '<option value="' . e($value) . '"' . picked($field, $value) . '>' . e($label) . '</option>';
+    }
+}
+
+function category_options(string $field, bool $placeholder = true): void
+{
+    if ($placeholder) {
+        echo '<option value="">Select a category</option>';
+    }
+    foreach (active_categories() as $category) {
+        echo '<option value="' . e($category['slug']) . '"' . picked($field, $category['slug']) . '>' . e($category['category_name']) . '</option>';
+    }
+}
+
+function filter_category_options(string $selected): void
+{
+    echo '<option value="">All categories</option>';
+    foreach (active_categories() as $category) {
+        $picked = $selected === $category['slug'] ? ' selected' : '';
+        echo '<option value="' . e($category['slug']) . '"' . $picked . '>' . e($category['category_name']) . '</option>';
+    }
+}
+
+function render_item_card(array $item, string $base, string $href): void
+{
+    $icon = (string) ($item['icon'] ?: 'tag');
+    echo '<li data-category="' . e($item['slug']) . '" data-type="' . e($item['listing_type']) . '" data-location="' . e($item['zone']) . '" data-status="' . e($item['listing_status']) . '">';
+    echo '<a class="item-card" href="' . e($href) . '">';
+    echo '<div class="item-card__photo" role="img" aria-label="Photo coming soon"><span class="item-card__glyph">' . icon_svg($base, $icon, 'icon icon--lg') . '</span></div>';
+    echo '<div class="item-card__body">';
+    echo '<span class="chip">' . icon_svg($base, $icon) . e($item['category_name']) . '</span>';
+    echo '<h3 class="item-card__title">' . e($item['title']) . '</h3>';
+    echo '<p class="item-card__desc">' . e((string) $item['description']) . '</p>';
+    echo '<ul class="item-card__meta">';
+    echo '<li>' . icon_svg($base, 'map-pin', 'icon icon--sm') . e(zone_label((string) $item['zone'])) . '</li>';
+    echo '<li>' . icon_svg($base, listing_icon((string) $item['listing_type']), 'icon icon--sm') . e(listing_phrase((string) $item['listing_type'])) . '</li>';
+    echo '<li>' . icon_svg($base, 'calendar', 'icon icon--sm') . '<time datetime="' . e(iso_date($item['created_at'])) . '">' . e(format_date($item['created_at'])) . '</time></li>';
+    echo '</ul><div class="item-card__foot">' . status_badge((string) $item['listing_status'], $base);
+    echo '<span class="item-card__cta">View item' . icon_svg($base, 'arrow-right') . '</span></div></div></a></li>';
+}
+
+function render_need_card(array $need, string $base, string $href, bool $withButton = true): void
+{
+    $id = 'need-' . (int) $need['request_id'];
+    echo '<li data-type="' . e($need['incident_type']) . '" data-urgency="' . e($need['urgency']) . '" data-date="' . e(iso_date($need['created_at'])) . '" data-location="' . e($need['zone']) . '">';
+    echo '<article class="need-card">';
+    echo status_badge((string) $need['urgency'], $base);
+    echo '<h3 id="' . e($id) . '">' . e($need['need']) . '</h3>';
+    echo '<p class="need-card__details">' . e(need_summary($need)) . '</p>';
+    if ($withButton) {
+        echo '<a class="btn btn--amber" href="' . e($href) . '" aria-describedby="' . e($id) . '">Offer help</a>';
+    }
+    echo '</article></li>';
+}
