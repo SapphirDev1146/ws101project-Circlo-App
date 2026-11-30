@@ -1,16 +1,4 @@
-/* ==========================================================================
-   Circlo — success message after an action (DESIGN.md 9.2)
 
-   A page that finishes an action sends the user to a list with ?done=WORD,
-   for example my-items.html?done=posted. This script shows the alert with
-   data-flash="WORD", then removes ?done from the address so a refresh
-   doesn't show it again.
-
-     <div class="alert alert--success" role="status" data-flash="posted" hidden>…</div>
-
-   FRONT-END DEMO: the backend can show the same alerts itself (remove "hidden")
-   and drop this script.
-   ========================================================================== */
 (function () {
   "use strict";
 

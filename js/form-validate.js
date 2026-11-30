@@ -1,48 +1,4 @@
-/* ==========================================================================
-   Circlo — form validation (DESIGN.md 7.5 and 9.2)
 
-   Front-end checks only. The backend must check everything again.
-
-   Markup it expects:
-     <form data-validate> … </form>
-     <div class="field">
-       <label class="field__label" for="email">Email (required)</label>
-       <input class="field__input" id="email" name="email" type="email" required
-              aria-describedby="email-error"
-              data-error-required="Enter your email."
-              data-error-email="Enter an email like name@example.com.">
-       <p class="field__error" id="email-error" hidden>
-         <svg class="field__error-icon" …></svg><span class="field__error-text"></span>
-       </p>
-     </div>
-
-   Checks, read from the input:
-     required        → data-error-required
-     type="email"    → data-error-email
-     type="tel"      → data-error-tel     (Philippine mobile: 09XX XXX XXXX or
-                                           +63 9XX XXX XXXX; spaces and dashes are fine)
-     minlength="8"   → data-error-minlength
-     type="number" with min / max → data-error-range
-     data-match="id" → data-error-match   (must equal the field with that id)
-     radio group with required on the first radio → data-error-required on it;
-       the group is a <fieldset class="field field--group"> and its message is NAME-error
-
-   After a failed submit:
-     - each wrong field gets aria-invalid="true", .field--error and its message
-     - what the user typed is kept
-     - focus moves to the first wrong field
-     - with 3 or more errors, [data-error-summary] lists them at the top
-     - fields are checked again as the user fixes them
-
-   FRONT-END DEMO ONLY: when the form is valid and has data-demo-next="url",
-   the button shows its loading label (data-loading-label), then the browser
-   goes to that page. Remove data-demo-next once the backend handles the POST.
-   On the login form, data-demo-admin-email="…" and data-demo-admin-next="url"
-   send that one test email to the admin pages instead, to show both roles.
-   data-demo-unverified-email="…" and data-demo-unverified-next="url" do the
-   same for an account whose email isn't verified yet (email OTP, V7).
-   This is NOT security: the backend must check the role on the server.
-   ========================================================================== */
 (function () {
   "use strict";
 

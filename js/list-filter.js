@@ -1,27 +1,4 @@
-/* ==========================================================================
-   Circlo — list filter (List template, DESIGN.md 6.2 and 7.12)
 
-   Filters a list of cards with the toolbar's search and selects, using the
-   same GET parameters the form sends (?q=&type=&urgency=&location=), so a
-   filtered page can be bookmarked and the back button works.
-   Without JavaScript the form still submits and the full list is shown.
-
-   Markup it expects:
-     <form class="toolbar" data-filter-form="ID"> … </form>
-     <ul id="ID" data-filter-list>
-       <li data-type="flood" data-urgency="high" data-location="zone-1">…</li>
-     </ul>
-     <div class="empty-state" data-filter-empty="ID" hidden>…</div>
-     <p class="visually-hidden" role="status" data-filter-status="ID"></p>
-
-   - The search input (name="q") matches the text of each card, or only the
-     parts marked data-filter-text when a card has them (for example the item
-     name in a table row, so the words in a status select don't match).
-   - Every select matches the <li> data attribute with the same name.
-   - Pagination is hidden while filters are on: the sample data fits one page.
-     Once data storage is decided (DESIGN.md 12.4 #1), the server filters and
-     pages the results instead.
-   ========================================================================== */
 (function () {
   "use strict";
 

@@ -1,43 +1,4 @@
-/* ==========================================================================
-   Circlo — one-time code (DESIGN.md 7.12, V7 Verify email)
 
-   Front-end only. The backend sends, checks and expires the code.
-
-   Markup it expects (see verify_email.html):
-     <form data-otp-form>
-       <fieldset class="field field--group">
-         <div class="otp__digits"> six <input class="field__input otp__digit"> </div>
-         <p class="field__error" id="otp-error" hidden>…</p>
-       </fieldset>
-       <input type="hidden" name="otp" data-otp-value>   ← the server reads this
-       <button type="submit">Verify email</button>
-     </form>
-     <form data-otp-resend data-resend-wait="60">
-       <button data-otp-resend-button>Resend code<span data-otp-timer-wrap> in
-         <span data-otp-timer>1:00</span></span></button>
-       <p class="visually-hidden" role="status" data-otp-announce></p>
-     </form>
-
-   Digit boxes: digits only, typing moves to the next box, Backspace on an
-   empty box goes back, arrow keys / Home / End move, pasting or autofilling
-   a whole code fills all six.
-
-   States: each banner in the card has data-flash="sent | unverified | resent |
-   invalid | expired | verified". The server shows one by removing "hidden"
-   (or by sending ?done=WORD, which js/flash.js shows). This script reacts to
-   the one that is showing: invalid → red boxes, expired → Resend works now,
-   verified → boxes locked.
-
-   Resend: a countdown (data-resend-wait seconds, default 60) keeps the button
-   disabled. It counts from when the code was sent, kept in sessionStorage,
-   so refreshing the page doesn't restart or skip the wait.
-
-   FRONT-END DEMO ONLY: with data-demo-next="url" on the code form, 000000
-   shows "wrong code", 111111 shows "code expired" and any other 6 digits
-   shows "verified", then opens that url. With data-demo-resend on the resend
-   form, Resend shows "A new code is on its way" without a POST. Remove both
-   attributes when the backend handles the forms.
-   ========================================================================== */
 (function () {
   "use strict";
 
@@ -57,7 +18,6 @@
   var submit = form.querySelector('button[type="submit"]');
   var submitLabel = submit ? submit.textContent : "";
 
-  // ---- Banners ------------------------------------------------------------
   function banner(name) {
     return card.querySelector('[data-flash="' + name + '"]');
   }
@@ -73,7 +33,6 @@
     });
   }
 
-  // ---- Digit boxes --------------------------------------------------------
   function code() {
     return digits.map(function (input) { return input.value; }).join("");
   }
@@ -90,7 +49,6 @@
     sync();
   }
 
-  // Put several digits in, starting at box `start`; focus the box after them.
   function fill(start, text) {
     var chars = text.replace(/\D/g, "").split("");
     var index = start;
@@ -104,8 +62,6 @@
     digits[Math.min(index, LENGTH - 1)].focus();
   }
 
-  // Red boxes. With a message it also shows the field error under the boxes;
-  // without one (wrong code) the banner above says what happened.
   function setInvalid(invalid, message) {
     digits.forEach(function (input) {
       if (invalid) input.setAttribute("aria-invalid", "true");
@@ -125,7 +81,6 @@
 
   digits.forEach(function (input, index) {
     input.addEventListener("focus", function () {
-      // Typing over a filled box replaces its digit
       window.requestAnimationFrame(function () { input.select(); });
     });
 
@@ -157,7 +112,6 @@
       }
     });
 
-    // Phone keyboards, autofill ("one-time-code") and anything keydown missed
     input.addEventListener("input", function () {
       var value = input.value.replace(/\D/g, "");
       if (value.length > 1) {

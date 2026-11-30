@@ -41,9 +41,7 @@
   border-radius: var(--radius-md);
 }
 
-/* The mark is 30 px (per 5.5). The current PNG has a checkerboard painted
-   into it, so it is cropped to its circle here. Remove the crop when the
-   real logo-on-light.svg / logo-on-dark.svg files arrive. */
+
 .logo__mark {
   display: block;
   flex: none;
@@ -139,7 +137,7 @@
 .site-footer {
   position: relative;
   overflow: hidden;
-  padding-block: var(--space-16) var(--space-6);
+  padding-block: var(--space-12) var(--space-2);
   background-color: var(--color-primary-hover);
   color: var(--color-text-on-color);
 }
@@ -158,28 +156,28 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 4fr);
-  gap: var(--space-10);
-  padding-bottom: var(--space-12);
+  gap: var(--space-8);
+  padding-bottom: var(--space-8);
 }
 
 .site-footer__brand {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .site-footer__tagline {
-  max-width: 22ch;
+  max-width: 26ch;
   font-family: var(--font-heading);
   font-weight: var(--font-weight-heading);
-  font-size: var(--text-h2);
-  line-height: var(--leading-h2);
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
   letter-spacing: var(--tracking-display);
 }
 
 .site-footer__heading {
-  margin-bottom: var(--space-3);
+  margin-bottom: 0;
   font-family: var(--font-body);
   font-size: var(--text-eyebrow);
   line-height: var(--leading-eyebrow);
@@ -219,7 +217,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-5);
+  padding: var(--space-4);
   background-color: var(--color-on-dark-soft);
   border: 1px solid var(--color-on-dark-line);
   border-radius: var(--radius-lg);
@@ -248,7 +246,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-6);
-  padding-top: var(--space-4);
+  padding-top: var(--space-2);
   border-top: 1px solid var(--color-on-dark-line);
   font-size: var(--text-small);
   line-height: var(--leading-small);
@@ -1264,9 +1262,6 @@ a.stat-card:hover .stat-card__note {
   color: var(--color-danger);
 }
 
-/* --------------------------------------------------------------------------
-   Auth card (DESIGN.md 6.2, 8.10): Log in and Sign up
-   -------------------------------------------------------------------------- */
 .auth-card {
   max-width: var(--auth-max);
   margin-inline: auto;
@@ -1277,19 +1272,16 @@ a.stat-card:hover .stat-card__note {
   box-shadow: var(--shadow-card);
 }
 
-/* Fields 24 px apart (DESIGN.md 7.5) */
 .auth-card__form {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
 }
 
-/* The main button is full width in the auth card (DESIGN.md 8.10) */
 .auth-card__form .btn {
   width: 100%;
 }
 
-/* "No account yet? Sign up" */
 .auth-card__switch {
   margin-top: var(--space-6);
   text-align: center;
@@ -1617,6 +1609,7 @@ a.stat-card:hover .stat-card__note {
    Table (DESIGN.md 7.9). The wrapper scrolls sideways on small windows (10).
    -------------------------------------------------------------------------- */
 .table-wrap {
+  position: relative;
   overflow-x: auto;
   background-color: var(--color-surface);
   border: var(--border);
@@ -2748,7 +2741,10 @@ a.pagination__link:hover {
     padding: var(--space-10) var(--space-6);
   }
 
-  .site-footer__inner { grid-template-columns: 1fr; }
+  .site-footer__inner { gap: var(--space-6) var(--space-4); }
+
+  .site-footer__brand,
+  .site-footer__note { grid-column: 1 / -1; }
 
   .member-sidebar { position: static; }
 
@@ -2781,4 +2777,48 @@ a.pagination__link:hover {
   .toolbar__search { flex-basis: 100%; }
   .toolbar__filter { flex: 1 1 160px; }
   .toolbar__action { margin-left: 0; }
+}
+
+@media (max-width: 639px) {
+  .site-header:has(.account-nav > :nth-child(3)) {
+    grid-template-columns: 1fr;
+  }
+
+  .account-nav:has(> :nth-child(3)) {
+    grid-row: 2;
+    justify-self: start;
+    flex-wrap: wrap;
+  }
+
+  .site-header:has(.account-nav > :nth-child(3)) .site-nav {
+    grid-row: 3;
+  }
+
+  .feature-card {
+    padding: var(--space-5);
+  }
+
+  .feature-card__row {
+    flex-wrap: wrap;
+  }
+
+  .feature-card__text {
+    flex-basis: 120px;
+  }
+}
+
+@media (max-width: 359px) {
+  .site-header {
+    grid-template-columns: 1fr;
+  }
+
+  .account-nav {
+    grid-row: 2;
+    justify-self: start;
+    flex-wrap: wrap;
+  }
+
+  .site-header .site-nav {
+    grid-row: 3;
+  }
 }

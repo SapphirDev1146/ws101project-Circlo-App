@@ -58,7 +58,7 @@
 ### 2.2 Scope (from the requirements interview)
 
 - Visitors can browse items and needs without an account. They must log in to request, post or donate.
-- **Main device: laptop or desktop.** Design width is **1440 px**. Phone layout is out of scope (section 10 defines the minimum fallback).
+- **Main device: laptop or desktop.** Design width is scope (section 10 defines the minimum fallback).
 - Front-end scope: all screens for visitors, members and admins (31 screens).
 - Required: full **CRUD**, built with clean, user-friendly **HTML and CSS**.
 
@@ -423,9 +423,6 @@ Eyebrow colours: **Everyday sharing / My activity / Admin → green**, **Disaste
   --radius-lg: 12px;   /* cards, tables, panels */
   --radius-xl: 20px;   /* V1 hero photo, feature panels, call-to-action panel */
   --radius-full: 999px;
-  /* Also in tokens.css since the Nov 2026 redesign: --shadow-float,
-     --ease-out, --duration-fast / -press / -enter, and
-     --color-on-dark-muted / -line / -soft for text and lines on green. */
 
   --border: 1px solid var(--color-border);
   --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.06);
@@ -544,8 +541,9 @@ Build every component once in `components.css`. Pages **reuse** these classes an
 ### 7.2 Footer (`.site-footer`)
 
 - Deep green band (Primary hover), white text, `logo-on-dark.svg`, faint Circlo rings in the top-left corner (decorative SVG).
-- Four columns: brand (logo + tagline set in the h2 heading style) · "Explore" links · "Your account" links · the required note **"Circlo is not an emergency response service."** in a bordered box with an info icon. Below a thin line: "© 2026 Circlo · A WS 101 community project" and "Back to top ↑".
-- Classes: `.site-footer`, `.site-footer__rings`, `__inner`, `__brand`, `__tagline`, `__heading` (uppercase label, an h2), `__nav` (a `<ul>`), `__link`, `__note` (+ `__note-icon`), `__bar`. Muted text and lines on green use `--color-on-dark-muted` / `--color-on-dark-line`. 2 columns on laptop, 1 below 1024 px.
+- Four columns: brand (logo + tagline set in the h3 heading style, 20 px) · "Explore" links · "Your account" links · the required note **"Circlo is not an emergency response service."** in a bordered box with an info icon. Below a thin line: "© 2026 Circlo · A WS 101 community project" and "Back to top ↑".
+- Classes: `.site-footer`, `.site-footer__rings`, `__inner`, `__brand`, `__tagline`, `__heading` (uppercase label, an h2), `__nav` (a `<ul>`), `__link`, `__note` (+ `__note-icon`), `__bar`. Muted text and lines on green use `--color-on-dark-muted` / `--color-on-dark-line`. 2 columns on laptop and below; under 1024 px the brand and the note take the full width and the two link lists sit side by side.
+- **Spacing (tightened 30 Nov 2026):** 48 px above the columns, 32 px gap between columns and below them, 8 px above and below the bottom bar (its 44 px link supplies the rest), no gap under the column labels, 16 px padding in the note box. Links keep the 44 px click area. About 290 px tall on desktop.
 - **Visitor pages only** (V1–V6). Member pages (M1–M16) and admin pages (A1–A9) have **no footer** (decision, 27 Nov 2026).
 - Because members have no footer, the note "Circlo is not an emergency response service." appears on member pages that show disaster content, as `.section-note` under the needs (M1, and later M11–M14).
 
@@ -974,6 +972,7 @@ Circlo is **designed for laptop and desktop** (interview decision). Phone layout
 | **Desktop (design)** | ≥ 1280 px | Full layout as in Figma: 80 px side padding, 4-column items, 3-column needs, centred nav. |
 | **Laptop** | 1024–1279 px | Side padding 40 px. Item grid 3 columns. Need grid 2 columns. Stat cards 2 × 2. Admin sidebar stays 240 px. Detail page columns 6/6. |
 | **Small window (fallback, not designed)** | < 1024 px | Side padding 24 px. Item grid 2 columns, need grid 1 column. Header: main nav moves under the logo row and wraps. Admin sidebar becomes a horizontal, scrollable row above the content. Tables scroll horizontally inside their container (`overflow-x: auto`). Forms go full width. |
+| **Phone (fallback, below 640 px)** | < 640 px | Item cards one per row. The member header's account links (Post item · My activity · Log out) move to their own row under the logo and wrap. Feature panels use 20 px padding and their mini rows wrap. Nothing is wider than the screen at 375 px (checked on all pages, 30 Nov 2026). Hidden table labels stay inside the scrolling table (`.table-wrap` is `position: relative`). |
 
 ```css
 @media (max-width: 1279px) { /* laptop */ }
@@ -1064,7 +1063,7 @@ When the design doesn't say what to do, add a row here and ask the design owner.
 | 8 | **Item categories.** The Category filter on V2 uses sample values (Furniture, Appliances, Kitchen, Clothing, Books and school, Baby and kids, Tools). What is the real list? It should match A3 Categories. | Front-end | Open |
 | 9 | **Which item the details page shows.** Every card on V2 links to `item.html`, which shows the Study table sample. How does the page know which item to open (for example `item.php?id=12`)? | Front-end | Open |
 | 10 | **Sign-up fields and password rule.** V6 asks for Full name, Email, Password and Confirm password, with a minimum of 8 characters. Do we also need a zone/location, phone number, or agreement to terms? Is there a "Forgot password?" flow on V5? | Front-end | Open |
-| 11 | **Where Log in and Sign up go next.** The front-end demo sends both to `member/home.html` (M1), except the test email `admin@circlo.test` on Log in, which opens `admin/index.html` (A1). Also: once an admin opens a member page, the header has no way back to the admin area (7.1 removed "Admin dashboard"). Add an admin-only link, or point the logo at A1 for admins? Flow 4.1 says to return users to the page they came from, and admins should go to `admin/index.html`. How is the return page passed (for example `login.html?next=item.html`)? | Front-end | Open |
+| 11 | **Where Log in and Sign up go next.** The front-end demo sends both to `member/home.html` (M1), except the test email `admin@circlo.test` on Log in, which opens `admin/index.html` (A1). Also: once an admin opens a member page, the header has no way back to the admin area (7.1 removed "Admin dashboard"). Add an admin-only link, or point the logo at A1 for admins? Flow 4.1 says to return users to the page they came from, and admins should go to `admin/index.html`. How is the return page passed (for example `login.html?next=item.html`)? **Demo test logins (the on-page demo notes were removed 30 Nov 2026):** `admin@circlo.test` on Log in opens the admin pages; `unverified@circlo.test` shows the "Verify your email" banner; any other email opens the member pages; any password works. On Verify email, `000000` shows a wrong code, `111111` an expired code, and any other 6 digits verifies. | Front-end | Open |
 | 12 | **Post item fields.** Wireframe 8.5 has no location, but item cards show a zone. M5 adds "Pick-up location (required)" with Zone 1–5, and makes Quantity required (1–99). Confirm both, and the 80-character name and 500-character description limits. | Front-end | Open |
 | 13 | **Request badges and Decline.** 7.4 doesn't list Accepted or Declined. M9 uses Success for Accepted (like Completed) and Neutral for Declined (like Closed). Decline is a plain text link with no confirmation, because it isn't a remove. Confirm both. M9 also shows the member's own sent requests in a second table ("Your requests"), since flow 4.2 ends on M9. M15 also uses Success for Delivered and Warning for In progress, which 7.4 doesn't list. | Front-end | Open |
 | 14 | **Handover, incident and M15 details.** M10 shows the My activity tabs with Handovers active, and its fields are Handover date (required), Given/Lent (required), Return by (lent only), Where you met and Notes. The Handovers tab opens this form, though it really belongs to one accepted request: should there be a list of handovers instead? M12 asks for Type, Location, Date, People affected (optional), What happened, Contact number (required, see #18) and Photo, and shows the emergency note as an Info alert above the form. M15 shows three read-only tables with no actions column. Confirm these. | Front-end | Open |
