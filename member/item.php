@@ -10,7 +10,9 @@ if (!$item || ($item['listing_status'] === 'hidden' && !$canSeeHidden)) {
     show_not_found('../', 'Item not found', 'That item is not available.', 'browse.php', 'Back to Browse items');
 }
 $isOwner = (int) $item['owner_id'] === (int) $viewer['user_id'];
-$canRequest = $item['listing_status'] === 'available' && !$isOwner;
+$requestNotice = $isOwner ? '' : item_request_block_message((int) $item['item_id'], (int) $viewer['user_id']);
+$canRequest = $item['listing_status'] === 'available' && !$isOwner && $requestNotice === '';
+$pickupSpot = can_see_pickup_spot($item, (int) $viewer['user_id']) ? item_pickup_spot((int) $item['item_id']) : '';
 html_head($item['title'] . ' · Circlo', 'An item a neighbor is sharing on Circlo.', '../');
 render_header_member('member', 'browse');
 ?>
@@ -30,11 +32,21 @@ render_header_member('member', 'browse');
       <?= status_badge((string) $item['listing_status'], '../') ?>
       <p><?= e(listing_phrase((string) $item['listing_type'])) ?> · <?= e(zone_label((string) $item['zone'])) ?> · Qty <?= (int) $item['quantity'] ?></p>
       <p class="lead"><?= e((string) $item['description']) ?></p>
+      <?php if ($pickupSpot !== ''): ?>
+        <p><?= icon_svg('../', 'map-pin', 'icon icon--sm') ?> Pick-up spot: <?= e($pickupSpot) ?></p>
+      <?php elseif (!$isOwner): ?>
+        <p class="info-panel__note">The owner shares the exact pick-up spot once they accept your request.</p>
+      <?php endif; ?>
       <p class="info-panel__note">Posted by <?= e(first_name((string) $item['owner_name'])) ?> · <?= e(format_date($item['created_at'], true)) ?></p>
       <?php if ($canRequest): ?>
         <a class="btn btn--primary" href="request-item.php?id=<?= (int) $item['item_id'] ?>"><?= icon_svg('../', 'hand-heart') ?>Request this item</a>
-      <?php elseif ($isOwner): ?>
+      <?php elseif ($isOwner && $item['listing_status'] === 'available'): ?>
         <a class="btn btn--secondary" href="edit-item.php?id=<?= (int) $item['item_id'] ?>">Edit this item</a>
+      <?php elseif ($isOwner): ?>
+        <p class="info-panel__note">You can edit an item only while it is available.</p>
+      <?php elseif ($requestNotice !== ''): ?>
+        <a class="btn btn--secondary" href="requests.php"><?= icon_svg('../', 'circle-check') ?>Request sent</a>
+        <p class="info-panel__note"><?= e($requestNotice) ?></p>
       <?php else: ?>
         <a class="btn btn--primary" aria-disabled="true"><?= icon_svg('../', 'hand-heart') ?>Request this item</a>
         <p class="info-panel__note">This item is already <?= e(strtolower(str_replace('_', ' ', (string) $item['listing_status']))) ?>.</p>

@@ -16,6 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         set_form_error('A give listing cannot be marked lent.');
     } elseif ($item['listing_type'] === 'lend' && $status === 'given') {
         set_form_error('A lend listing cannot be marked given.');
+    } elseif ($status === 'available' && scalar("SELECT COUNT(*) FROM item_requests WHERE item_id = ? AND status = 'accepted'", [$id]) > 0) {
+        set_form_error('This item has an accepted request. Record the handover before marking it available again.');
     } else {
         $stmt = db()->prepare('UPDATE items SET listing_status = ? WHERE item_id = ? AND owner_id = ?');
         $stmt->execute([$status, $id, (int) $user['user_id']]);
@@ -112,7 +114,9 @@ render_header_member('member', '');
             </td>
             <td>
               <div class="table__actions">
-                <a class="link" href="edit-item.php?id=<?= (int) $item['item_id'] ?>" aria-label="Edit <?= e($item['title']) ?>"><?= icon_svg('../', 'pencil') ?>Edit</a>
+                <?php if ($item['listing_status'] === 'available'): ?>
+                  <a class="link" href="edit-item.php?id=<?= (int) $item['item_id'] ?>" aria-label="Edit <?= e($item['title']) ?>"><?= icon_svg('../', 'pencil') ?>Edit</a>
+                <?php endif; ?>
                 <a class="link link--danger" href="remove-item.php?id=<?= (int) $item['item_id'] ?>" aria-label="Remove <?= e($item['title']) ?>"><?= icon_svg('../', 'trash') ?>Remove</a>
               </div>
             </td>

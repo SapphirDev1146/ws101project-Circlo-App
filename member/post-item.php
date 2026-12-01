@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $type = one_of($_POST['listing_type'] ?? '', ['give', 'lend']);
     $quantity = (int) ($_POST['quantity'] ?? 0);
     $zone = one_of($_POST['location'] ?? '', array_keys(zones()));
+    $pickupSpot = clean_text($_POST['pickup_spot'] ?? '', 120);
     $description = clean_text($_POST['description'] ?? '', 500);
     set_old([
         'title' => $title,
@@ -17,6 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'listing_type' => $type,
         'quantity' => (string) $quantity,
         'location' => $zone,
+        'pickup_spot' => $pickupSpot,
         'description' => $description,
     ]);
     $errors = [];
@@ -34,31 +36,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['quantity'] = 'Enter a number from 1 to 99.';
     }
     if ($zone === '') {
-        $errors['location'] = 'Choose where neighbors can pick it up.';
+        $errors['location'] = 'Choose your area.';
+    }
+    if ($pickupSpot === '') {
+        $errors['pickup_spot'] = 'Enter where neighbors can pick it up.';
     }
     $photo = upload_photo($_FILES['photo'] ?? [], 'items');
     if (upload_error() !== '') {
         $errors['photo'] = upload_error();
     }
     if ($errors) {
+        discard_upload($photo);
         set_errors($errors);
     } else {
-        $stmt = db()->prepare(
-            'INSERT INTO items (owner_id, category_id, title, description, listing_type, quantity, zone, image_path)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        $uid = (int) $user['user_id'];
+        $pdo = db();
+        $pdo->beginTransaction();
+        lock_user_row($uid);
+        $dup = $pdo->prepare(
+            "SELECT 1 FROM items WHERE owner_id = ? AND title = ? AND listing_status IN ('available', 'reserved') LIMIT 1"
         );
-        $stmt->execute([
-            (int) $user['user_id'],
-            (int) $categoryRow['category_id'],
-            $title,
-            $description !== '' ? $description : null,
-            $type,
-            $quantity,
-            $zone,
-            $photo,
-        ]);
-        log_activity((int) $user['user_id'], 'Posted an item', 'items', (int) db()->lastInsertId(), $title);
-        redirect_done('my-items.php', 'posted');
+        $dup->execute([$uid, $title]);
+        if ($dup->fetchColumn()) {
+            $errors['title'] = 'You already posted an item with this name. Edit that one instead of posting it again.';
+        } elseif (too_many_recent('items', $uid)) {
+            $errors['title'] = rate_limit_message();
+        }
+        if ($errors) {
+            $pdo->rollBack();
+            discard_upload($photo);
+            set_errors($errors);
+        } else {
+            $stmt = $pdo->prepare(
+                'INSERT INTO items (owner_id, category_id, title, description, listing_type, quantity, zone, pickup_spot, image_path)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            );
+            $stmt->execute([
+                $uid,
+                (int) $categoryRow['category_id'],
+                $title,
+                $description !== '' ? $description : null,
+                $type,
+                $quantity,
+                $zone,
+                $pickupSpot,
+                $photo,
+            ]);
+            $itemId = (int) $pdo->lastInsertId();
+            $pdo->commit();
+            log_activity($uid, 'Posted an item', 'items', $itemId, $title);
+            redirect_done('my-items.php', 'posted');
+        }
     }
 }
 
@@ -99,12 +127,18 @@ render_header_member('member', '');
       <?php error_block('quantity-error', 'quantity'); ?>
     </div>
     <div class="field">
-      <label class="field__label" for="location">Pick-up location (required)</label>
-      <select class="field__input" id="location" name="location" required aria-describedby="location-help location-error" data-error-required="Choose where neighbors can pick it up.">
+      <label class="field__label" for="location">Area (required)</label>
+      <select class="field__input" id="location" name="location" required aria-describedby="location-help location-error" data-error-required="Choose your area.">
         <?php zone_options('location'); ?>
       </select>
-      <p class="field__help" id="location-help">Neighbors see this zone on your item card.</p>
+      <p class="field__help" id="location-help">Neighbors see this area on your item card.</p>
       <?php error_block('location-error', 'location'); ?>
+    </div>
+    <div class="field">
+      <label class="field__label" for="pickup_spot">Pick-up spot (required)</label>
+      <input class="field__input" type="text" id="pickup_spot" name="pickup_spot" required maxlength="120" placeholder="e.g. Near the barangay hall gate" value="<?= old('pickup_spot') ?>" aria-describedby="pickup_spot-help pickup_spot-error" data-error-required="Enter where neighbors can pick it up.">
+      <p class="field__help" id="pickup_spot-help">A landmark, not your full home address. Only a neighbor whose request you accept will see this.</p>
+      <?php error_block('pickup_spot-error', 'pickup_spot'); ?>
     </div>
     <div class="field field--long">
       <label class="field__label" for="description">Description</label>

@@ -1,7 +1,4 @@
 <?php
-/**
- * Shared page chrome. Markup matches the existing visitor, member, and admin headers.
- */
 
 function html_head(string $title, string $description, string $base): void
 {
@@ -216,7 +213,11 @@ function render_item_card(array $item, string $base, string $href): void
     $icon = (string) ($item['icon'] ?: 'tag');
     echo '<li data-category="' . e($item['slug']) . '" data-type="' . e($item['listing_type']) . '" data-location="' . e($item['zone']) . '" data-status="' . e($item['listing_status']) . '">';
     echo '<a class="item-card" href="' . e($href) . '">';
-    echo '<div class="item-card__photo" role="img" aria-label="Photo coming soon"><span class="item-card__glyph">' . icon_svg($base, $icon, 'icon icon--lg') . '</span></div>';
+    if (!empty($item['image_path'])) {
+        echo '<img class="item-card__photo item-card__photo--img" src="' . e($base . $item['image_path']) . '" alt="" loading="lazy" decoding="async">';
+    } else {
+        echo '<div class="item-card__photo" role="img" aria-label="Photo coming soon"><span class="item-card__glyph">' . icon_svg($base, $icon, 'icon icon--lg') . '</span></div>';
+    }
     echo '<div class="item-card__body">';
     echo '<span class="chip">' . icon_svg($base, $icon) . e($item['category_name']) . '</span>';
     echo '<h3 class="item-card__title">' . e($item['title']) . '</h3>';
@@ -229,7 +230,20 @@ function render_item_card(array $item, string $base, string $href): void
     echo '<span class="item-card__cta">View item' . icon_svg($base, 'arrow-right') . '</span></div></div></a></li>';
 }
 
-function render_need_card(array $need, string $base, string $href, bool $withButton = true): void
+function render_item_carousel(array $items, string $base, string $itemPage, string $id, string $label): void
+{
+    echo '<div class="carousel" data-carousel>';
+    echo '<button class="carousel__btn carousel__btn--prev" type="button" data-carousel-prev aria-controls="' . e($id) . '" aria-label="Show previous items" hidden>' . icon_svg($base, 'arrow-left') . '</button>';
+    echo '<ul class="grid-items carousel__track" id="' . e($id) . '" aria-label="' . e($label) . '" data-carousel-track>';
+    foreach ($items as $item) {
+        render_item_card($item, $base, $itemPage . '?id=' . (int) $item['item_id']);
+    }
+    echo '</ul>';
+    echo '<button class="carousel__btn carousel__btn--next" type="button" data-carousel-next aria-controls="' . e($id) . '" aria-label="Show next items" hidden>' . icon_svg($base, 'arrow-right') . '</button>';
+    echo '</div>';
+}
+
+function render_need_card(array $need, string $base, string $href, bool $withButton = true, string $state = '', string $activityHref = ''): void
 {
     $id = 'need-' . (int) $need['request_id'];
     echo '<li data-type="' . e($need['incident_type']) . '" data-urgency="' . e($need['urgency']) . '" data-date="' . e(iso_date($need['created_at'])) . '" data-location="' . e($need['zone']) . '">';
@@ -237,7 +251,11 @@ function render_need_card(array $need, string $base, string $href, bool $withBut
     echo status_badge((string) $need['urgency'], $base);
     echo '<h3 id="' . e($id) . '">' . e($need['need']) . '</h3>';
     echo '<p class="need-card__details">' . e(need_summary($need)) . '</p>';
-    if ($withButton) {
+    if ($withButton && $state === 'own') {
+        echo '<a class="btn btn--secondary" href="' . e($activityHref) . '" aria-describedby="' . e($id) . '">' . icon_svg($base, 'hand-heart') . 'Your request</a>';
+    } elseif ($withButton && $state === 'offered') {
+        echo '<a class="btn btn--secondary" href="' . e($activityHref) . '" aria-describedby="' . e($id) . '">' . icon_svg($base, 'circle-check') . 'Offer sent</a>';
+    } elseif ($withButton) {
         echo '<a class="btn btn--amber" href="' . e($href) . '" aria-describedby="' . e($id) . '">Offer help</a>';
     }
     echo '</article></li>';

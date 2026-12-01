@@ -1,7 +1,4 @@
 <?php
-/**
- * Shared helpers: escaping, sessions, validation, uploads, email codes, and activity logs.
- */
 
 function app_web_base(): string
 {
@@ -19,6 +16,17 @@ function app_web_base(): string
         return '/';
     }
     return rtrim($dir, '/');
+}
+
+
+function app_cookie_path(): string
+{
+    $base = app_web_base();
+    if ($base === '' || $base === '/') {
+        return '/';
+    }
+    $segments = array_map('rawurlencode', explode('/', trim($base, '/')));
+    return '/' . implode('/', $segments);
 }
 
 function db(): PDO
@@ -375,7 +383,8 @@ function upload_photo(array $file, string $folder): ?string
         $GLOBALS['circlo_upload_error'] = 'Use a JPG or PNG photo smaller than 5 MB.';
         return null;
     }
-    $mime = (new finfo(FILEINFO_MIME_TYPE))->file((string) $file['tmp_name']);
+    $info = @getimagesize((string) $file['tmp_name']);
+    $mime = is_array($info) ? (string) ($info['mime'] ?? '') : '';
     $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png'];
     if (!isset($extensions[$mime])) {
         $GLOBALS['circlo_upload_error'] = 'Use a JPG or PNG photo.';
@@ -396,6 +405,13 @@ function upload_photo(array $file, string $folder): ?string
         return null;
     }
     return 'uploads/' . $folder . '/' . $filename;
+}
+
+function discard_upload(?string $path): void
+{
+    if ($path !== null && str_starts_with($path, 'uploads/') && is_file(CIRCLO_ROOT . '/' . $path)) {
+        unlink(CIRCLO_ROOT . '/' . $path);
+    }
 }
 
 function upload_error(): string
@@ -538,7 +554,7 @@ function login_user(array $user): void
     unset($_SESSION['pending_user_id']);
     setcookie('circlo_email', (string) $user['email'], [
         'expires' => time() + 60 * 60 * 24 * 30,
-        'path' => app_web_base() === '' ? '/' : app_web_base(),
+        'path' => app_cookie_path(),
         'httponly' => true,
         'samesite' => 'Lax',
         'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
@@ -749,6 +765,8 @@ function decide_item_request(int $requestId, string $decision, int $actorId): st
             }
             $pdo->prepare("UPDATE item_requests SET status = 'accepted' WHERE request_id = ?")->execute([$requestId]);
             $pdo->prepare("UPDATE items SET listing_status = 'reserved' WHERE item_id = ?")->execute([(int) $row['item_id']]);
+            $pdo->prepare("UPDATE item_requests SET status = 'declined' WHERE item_id = ? AND status = 'pending' AND request_id <> ?")
+                ->execute([(int) $row['item_id'], $requestId]);
             log_activity($actorId, 'Accepted a request', 'requests', $requestId, $row['title'] . ' for ' . $row['requester_name']);
         } else {
             $pdo->prepare("UPDATE item_requests SET status = 'declined' WHERE request_id = ?")->execute([$requestId]);
@@ -762,5 +780,40 @@ function decide_item_request(int $requestId, string $decision, int $actorId): st
         }
         log_error($error->getMessage());
         return 'The request could not be saved. Please try again.';
+    }
+}
+
+function cancel_item_request(int $requestId, int $actorId): string
+{
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $stmt = $pdo->prepare(
+            'SELECT r.request_id, r.status, r.requester_id, i.title
+             FROM item_requests r
+             JOIN items i ON i.item_id = r.item_id
+             WHERE r.request_id = ?
+             FOR UPDATE'
+        );
+        $stmt->execute([$requestId]);
+        $row = $stmt->fetch();
+        if (!$row || (int) $row['requester_id'] !== $actorId) {
+            $pdo->rollBack();
+            return 'That request could not be found.';
+        }
+        if ($row['status'] !== 'pending') {
+            $pdo->rollBack();
+            return 'Only a pending request can be cancelled.';
+        }
+        $pdo->prepare("UPDATE item_requests SET status = 'cancelled' WHERE request_id = ?")->execute([$requestId]);
+        $pdo->commit();
+        log_activity($actorId, 'Cancelled a request', 'requests', $requestId, (string) $row['title']);
+        return '';
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        log_error($error->getMessage());
+        return 'The request could not be cancelled. Please try again.';
     }
 }

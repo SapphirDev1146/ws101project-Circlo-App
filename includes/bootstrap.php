@@ -11,14 +11,9 @@ ini_set('log_errors', '1');
 require_once CIRCLO_ROOT . '/config/database.php';
 require_once CIRCLO_ROOT . '/includes/helpers.php';
 
-$cookiePath = app_web_base();
-if ($cookiePath === '') {
-    $cookiePath = '/';
-}
-
 session_set_cookie_params([
     'lifetime' => 0,
-    'path' => $cookiePath,
+    'path' => app_cookie_path(),
     'httponly' => true,
     'samesite' => 'Lax',
     'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',

@@ -157,12 +157,19 @@ function render_disaster_screen(string $base, string $self, bool $member): void
         <button class="link" type="button" data-filter-clear="needs-list" hidden>Clear all</button>
       </div>
       <ul class="grid-needs" id="needs-list" data-sort="urgency" aria-labelledby="needs-title" data-filter-list data-filter-noun="need">
+        <?php
+          $viewer = current_user();
+          $offeredIds = $viewer ? open_offer_need_ids((int) $viewer['user_id']) : [];
+          $activity = $member ? 'donations-reports.php' : 'member/donations-reports.php';
+        ?>
         <?php foreach ($rows as $need): ?>
           <?php
             $offer = $member
                 ? 'offer-donation.php?need=' . (int) $need['request_id']
-                : 'login.php?next=' . rawurlencode('member/offer-donation.php?need=' . (int) $need['request_id']);
-            render_need_card($need, $base, $offer);
+                : ($viewer
+                    ? 'member/offer-donation.php?need=' . (int) $need['request_id']
+                    : 'login.php?next=' . rawurlencode('member/offer-donation.php?need=' . (int) $need['request_id']));
+            render_need_card($need, $base, $offer, true, need_card_state($need, $viewer, $offeredIds), $activity);
           ?>
         <?php endforeach; ?>
       </ul>

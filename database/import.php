@@ -3,6 +3,10 @@
  * One-time importer used when the mysql command-line client cannot log in.
  * Run: C:\xampp\php\php.exe database\import.php
  */
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden');
+}
 $host = '127.0.0.1';
 $user = 'root';
 $pass = '';

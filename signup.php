@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $code = create_otp($userId);
         send_otp_email($user, $code);
         log_activity($userId, 'Created an account', 'admin', $userId, $email);
-        redirect_done('verify_email.php', 'sent');
+        redirect_done('verify-email.php', 'sent');
     }
 }
 

@@ -7,8 +7,15 @@ $need = $needId > 0 ? fetch_need($needId) : null;
 if (!$need || $need['status'] === 'resolved') {
     show_not_found('../', 'Need not found', 'That request is not open.', 'disaster-help.php', 'Back to Disaster help');
 }
+$uid = (int) $user['user_id'];
+$blocked = '';
+if ((int) $need['requester_id'] === $uid) {
+    $blocked = 'This is your own request for help, so you cannot offer a donation to it.';
+} elseif (open_offer_exists($needId, $uid)) {
+    $blocked = 'You already offered help for this need. You can follow your offer in Donations and reports.';
+}
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $blocked === '') {
     csrf_check();
     $offer = clean_text($_POST['offer'] ?? '', 80);
     $quantity = (int) ($_POST['quantity'] ?? 0);
@@ -38,13 +45,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($errors) {
         set_errors($errors);
     } else {
-        $stmt = db()->prepare(
-            'INSERT INTO donation_offers (request_id, donor_id, offer, quantity, delivery, ready_date, note)
-             VALUES (?, ?, ?, ?, ?, ?, ?)'
-        );
-        $stmt->execute([$needId, (int) $user['user_id'], $offer, $quantity, $delivery, $ready, $note !== '' ? $note : null]);
-        log_activity((int) $user['user_id'], 'Offered a donation', 'donations', (int) db()->lastInsertId(), $quantity . ' ' . $offer);
-        redirect_done('donations-reports.php', 'offered');
+        $pdo = db();
+        $pdo->beginTransaction();
+        lock_user_row($uid);
+        $status = $pdo->prepare('SELECT status FROM assistance_requests WHERE request_id = ? FOR UPDATE');
+        $status->execute([$needId]);
+        if ($status->fetchColumn() === 'resolved') {
+            $errors['offer'] = 'This need is already resolved.';
+        } elseif (open_offer_exists($needId, $uid)) {
+            $errors['offer'] = 'You already offered help for this need.';
+        } elseif (too_many_recent('donation_offers', $uid)) {
+            $errors['offer'] = rate_limit_message();
+        }
+        if ($errors) {
+            $pdo->rollBack();
+            set_errors($errors);
+        } else {
+            $stmt = $pdo->prepare(
+                'INSERT INTO donation_offers (request_id, donor_id, offer, quantity, delivery, ready_date, note)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)'
+            );
+            $stmt->execute([$needId, $uid, $offer, $quantity, $delivery, $ready, $note !== '' ? $note : null]);
+            $offerId = (int) $pdo->lastInsertId();
+            $pdo->commit();
+            log_activity($uid, 'Offered a donation', 'donations', $offerId, $quantity . ' ' . $offer);
+            redirect_done('donations-reports.php', 'offered');
+        }
     }
 }
 
@@ -70,6 +96,13 @@ render_header_member('member', 'disaster');
     <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6h.01"/></svg>
     <p>Circlo is not an emergency response service. If someone is in danger, call your local emergency number first.</p>
   </div>
+  <?php if ($blocked !== ''): ?>
+  <section class="message-panel">
+    <p class="lead"><?= e($blocked) ?></p>
+    <a class="btn btn--primary" href="donations-reports.php">Go to Donations and reports</a>
+    <a class="btn btn--secondary" href="disaster-help.php">Back to Disaster help</a>
+  </section>
+  <?php else: ?>
   <form class="form" action="offer-donation.php?need=<?= (int) $need['request_id'] ?>" method="post" data-validate>
     <?= csrf_field() ?>
     <input type="hidden" name="need_id" value="<?= (int) $need['request_id'] ?>">
@@ -105,5 +138,6 @@ render_header_member('member', 'disaster');
       <a class="btn btn--secondary" href="disaster-help.php">Cancel</a>
     </div>
   </form>
+  <?php endif; ?>
 </div></main>
 <?php html_end(['../js/form-validate.js']); ?>

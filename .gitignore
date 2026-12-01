@@ -1,0 +1,10 @@
+logs/*
+!logs/.gitkeep
+!logs/.htaccess
+
+uploads/items/*
+!uploads/items/.gitkeep
+uploads/incidents/*
+!uploads/incidents/.gitkeep
+
+.claude/settings.local.json

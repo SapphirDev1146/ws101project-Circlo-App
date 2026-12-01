@@ -48,15 +48,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['photo'] = upload_error();
     }
     if ($errors) {
+        discard_upload($photo);
         set_errors($errors);
     } else {
-        $stmt = db()->prepare(
-            'INSERT INTO disaster_incidents (reported_by, incident_type, zone, incident_date, people_affected, description, contact_number, photo_path)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        $uid = (int) $user['user_id'];
+        $pdo = db();
+        $pdo->beginTransaction();
+        lock_user_row($uid);
+        $dup = $pdo->prepare(
+            "SELECT 1 FROM disaster_incidents
+             WHERE reported_by = ? AND incident_type = ? AND zone = ? AND incident_date = ? AND status IN ('reported', 'verified')
+             LIMIT 1"
         );
-        $stmt->execute([(int) $user['user_id'], $type, $zone, $date, $people, $description, $mobile, $photo]);
-        log_activity((int) $user['user_id'], 'Reported an incident', 'incidents', (int) db()->lastInsertId(), incident_label($type) . ' · ' . zone_label($zone));
-        redirect_done('donations-reports.php', 'reported');
+        $dup->execute([$uid, $type, $zone, $date]);
+        if ($dup->fetchColumn()) {
+            $errors['incident_type'] = 'You already reported this incident. You can follow it in Donations and reports.';
+        } elseif (too_many_recent('disaster_incidents', $uid)) {
+            $errors['incident_type'] = rate_limit_message();
+        }
+        if ($errors) {
+            $pdo->rollBack();
+            discard_upload($photo);
+            set_errors($errors);
+        } else {
+            $stmt = $pdo->prepare(
+                'INSERT INTO disaster_incidents (reported_by, incident_type, zone, incident_date, people_affected, description, contact_number, photo_path)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+            );
+            $stmt->execute([$uid, $type, $zone, $date, $people, $description, $mobile, $photo]);
+            $incidentId = (int) $pdo->lastInsertId();
+            $pdo->commit();
+            log_activity($uid, 'Reported an incident', 'incidents', $incidentId, incident_label($type) . ' · ' . zone_label($zone));
+            redirect_done('donations-reports.php', 'reported');
+        }
     }
 }
 

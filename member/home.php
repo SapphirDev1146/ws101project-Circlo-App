@@ -182,12 +182,12 @@ render_header_member('member', 'home');
         </div>
         <a class="link" href="browse.php">Browse items <span class="link__arrow" aria-hidden="true">→</span></a>
       </div>
-      <ul class="grid-items">
-        <?php foreach ($newItems as $item): ?>
-          <?php render_item_card($item, '../', 'item.php?id=' . (int) $item['item_id']); ?>
-        <?php endforeach; ?>
-      </ul>
+      <?php if ($newItems): ?>
+        <?php render_item_carousel($newItems, '../', 'item.php', 'member-new-items', 'New items from your neighbors'); ?>
+      <?php else: ?>
+        <p class="lead">No items have been posted yet.</p>
+      <?php endif; ?>
     </div>
   </section>
 </main>
-<?php html_end(['../js/form-validate.js']); ?>
+<?php html_end(['../js/form-validate.js', '../js/carousel.js']); ?>

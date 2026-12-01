@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['pending_user_id'] = (int) $user['user_id'];
             $code = create_otp((int) $user['user_id']);
             send_otp_email($user, $code);
-            redirect_done('verify_email.php', 'unverified');
+            redirect_done('verify-email.php', 'unverified');
         } else {
             login_user($user);
             if ($user['role'] === 'admin') {
@@ -68,7 +68,7 @@ render_header_visitor('');
       <div class="alert__body">
         <p class="alert__title">Verify your email to log in.</p>
         <p>We sent a 6-digit code when you signed up.</p>
-        <a class="link" href="verify_email.php?done=unverified">Enter your code <span class="link__arrow" aria-hidden="true">→</span></a>
+        <a class="link" href="verify-email.php?done=unverified">Enter your code <span class="link__arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
     <form class="auth-card__form" action="login.php" method="post" data-validate>
