@@ -161,6 +161,33 @@ function render_admin_sidebar(string $active): void
     echo '</ul></nav></aside>';
 }
 
+function render_verified_incident_card(array $incident, string $base): void
+{
+    $date = (string) $incident['incident_date'];
+    echo '<li><article class="need-card">';
+    echo status_badge('verified', $base);
+    echo '<h3>' . e(incident_label((string) $incident['incident_type'])) . ' · ' . e(zone_label((string) $incident['zone'])) . '</h3>';
+    echo '<p class="need-card__details"><time datetime="' . e($date) . '">' . e(format_date($date, true)) . '</time>';
+    if ($incident['people_affected'] !== null) {
+        echo ' · About ' . (int) $incident['people_affected'] . ' people affected';
+    }
+    echo '</p><p>' . e((string) $incident['description']) . '</p>';
+    echo '</article></li>';
+}
+
+function render_verified_incident_cards(array $incidents, string $base): void
+{
+    if (!$incidents) {
+        echo '<p class="lead">No verified incident reports yet.</p>';
+        return;
+    }
+    echo '<ul class="grid-needs" aria-label="Verified incident reports">';
+    foreach ($incidents as $incident) {
+        render_verified_incident_card($incident, $base);
+    }
+    echo '</ul>';
+}
+
 function begin_admin(string $active): void
 {
     echo '<div class="admin-layout">';

@@ -5,6 +5,7 @@ $neighborCount = 0;
 $openNeedCount = 0;
 $homeItems = [];
 $homeNeeds = [];
+$homeReports = [];
 try {
     $sharedCount = scalar("SELECT COUNT(*) FROM items WHERE listing_status <> 'hidden'");
     $neighborCount = scalar("SELECT COUNT(*) FROM users WHERE account_status = 'active' AND email_verified_at IS NOT NULL");
@@ -17,6 +18,7 @@ try {
          WHERE a.status <> 'resolved'
          ORDER BY " . urgency_order_sql() . " LIMIT 3"
     )->fetchAll();
+    $homeReports = fetch_verified_incidents(1, 3)['rows'];
 } catch (Throwable $error) {
     log_error($error->getMessage());
 }
@@ -123,6 +125,20 @@ try {
             ?>
           <?php endforeach; ?>
         </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="verified-reports-title">
+      <div class="container">
+        <div class="page-head page-head--split">
+          <div class="page-head__text">
+            <p class="eyebrow eyebrow--needs">Disaster help</p>
+            <h2 id="verified-reports-title">Verified incident reports</h2>
+            <p class="lead">Recent reports reviewed and verified by Circlo admins.</p>
+          </div>
+          <a class="link link--needs" href="disaster-help.php?view=reports">See all verified reports <span class="link__arrow" aria-hidden="true">→</span></a>
+        </div>
+        <?php render_verified_incident_cards($homeReports, ''); ?>
       </div>
     </section>
 

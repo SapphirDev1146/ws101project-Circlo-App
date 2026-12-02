@@ -264,6 +264,22 @@ function fetch_need(int $id): ?array
     return $row ?: null;
 }
 
+function fetch_verified_incidents(int $pageNumber = 1, int $perPage = 6): array
+{
+    $perPage = max(1, $perPage);
+    $total = scalar("SELECT COUNT(*) FROM disaster_incidents WHERE status = 'verified'");
+    $page = paginate($total, max(1, $pageNumber), $perPage);
+    $stmt = db()->prepare(
+        "SELECT incident_id, incident_type, zone, incident_date, people_affected, description
+         FROM disaster_incidents
+         WHERE status = 'verified'
+         ORDER BY reviewed_at DESC, incident_date DESC, incident_id DESC
+         LIMIT {$perPage} OFFSET " . (int) $page['offset']
+    );
+    $stmt->execute();
+    return ['rows' => $stmt->fetchAll(), 'page' => $page];
+}
+
 function scalar(string $sql, array $params = []): int
 {
     $stmt = db()->prepare($sql);
