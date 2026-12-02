@@ -8,3 +8,4 @@ uploads/incidents/*
 !uploads/incidents/.gitkeep
 
 .claude/settings.local.json
+config/database.local.php

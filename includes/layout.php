@@ -49,6 +49,12 @@ function render_header_visitor(string $active): void
 
 function render_header_member(string $area, string $active): void
 {
+    $user = current_user();
+    if ($user && $user['role'] === 'admin') {
+        render_header_admin($area, $active);
+        return;
+    }
+
     $root = $area === 'member' ? '../' : '';
     $home = $area === 'member' ? 'home.php' : 'member/home.php';
     $browse = $area === 'member' ? 'browse.php' : ($area === 'root' ? 'browse.php' : '../member/browse.php');
@@ -66,18 +72,21 @@ function render_header_member(string $area, string $active): void
     echo '</nav><div class="account-nav">';
     echo '<a class="btn btn--primary" href="' . e($post) . '">Post item</a>';
     echo '<a class="site-nav__link" href="' . e($activity) . '">My activity</a>';
-    echo '<a class="site-nav__link site-nav__link--strong" href="' . e($logout) . '">Log out</a>';
+    echo '<form class="account-nav__logout" action="' . e($logout) . '" method="post">' . csrf_field();
+    echo '<button class="site-nav__link site-nav__link--strong site-nav__logout" type="submit">Log out</button></form>';
     echo '</div></header>';
 }
 
 function render_header_admin(string $area, string $active): void
 {
     $root = $area === 'root' ? '' : '../';
-    $home = $area === 'admin' ? '../member/home.php' : 'member/home.php';
-    $browse = $area === 'admin' ? '../member/browse.php' : 'member/browse.php';
-    $disaster = $area === 'admin' ? '../member/disaster-help.php' : 'member/disaster-help.php';
-    $activity = $area === 'admin' ? '../member/my-items.php' : 'member/my-items.php';
-    $adminHome = $area === 'admin' ? 'index.php' : 'admin/index.php';
+    $memberRoot = $area === 'admin' ? '../member/' : ($area === 'member' ? '' : 'member/');
+    $adminHome = $area === 'admin' ? 'index.php' : ($area === 'member' ? '../admin/index.php' : 'admin/index.php');
+    $home = $memberRoot . 'home.php';
+    $browse = $memberRoot . 'browse.php';
+    $disaster = $memberRoot . 'disaster-help.php';
+    $post = $memberRoot . 'post-item.php';
+    $activity = $memberRoot . 'my-items.php';
     $logout = $root . 'logout.php';
     echo '<header class="site-header">';
     echo '<a class="logo" href="' . e($adminHome) . '"><span class="logo__mark"><img src="' . e($root) . 'assets/logo/logo.png" alt="" width="30" height="30"></span><span class="logo__text">Circlo</span></a>';
@@ -85,9 +94,12 @@ function render_header_admin(string $area, string $active): void
     echo nav_link($home, 'Home', $active === 'home');
     echo nav_link($browse, 'Browse items', $active === 'browse');
     echo nav_link($disaster, 'Disaster help', $active === 'disaster');
+    echo nav_link($adminHome, 'Admin', $area === 'admin');
     echo '</nav><div class="account-nav">';
+    echo '<a class="btn btn--primary" href="' . e($post) . '">Post item</a>';
     echo '<a class="site-nav__link" href="' . e($activity) . '">My activity</a>';
-    echo '<a class="site-nav__link site-nav__link--strong" href="' . e($logout) . '">Log out</a>';
+    echo '<form class="account-nav__logout" action="' . e($logout) . '" method="post">' . csrf_field();
+    echo '<button class="site-nav__link site-nav__link--strong site-nav__logout" type="submit">Log out</button></form>';
     echo '</div></header>';
 }
 

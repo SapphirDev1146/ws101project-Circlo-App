@@ -12,6 +12,10 @@ if (!$pending) {
     unset($_SESSION['pending_user_id']);
     redirect_to('signup.php');
 }
+if ($pending['account_status'] !== 'active') {
+    unset($_SESSION['pending_user_id']);
+    redirect_to('login.php');
+}
 if ($pending['email_verified_at'] !== null) {
     login_user($pending);
     redirect_to($pending['role'] === 'admin' ? 'admin/index.php' : 'member/home.php');
@@ -26,15 +30,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect_to('verify-email.php');
         }
         $code = create_otp($pendingId);
-        send_otp_email($pending, $code);
-        redirect_done('verify-email.php', 'resent');
+        $sent = send_otp_email($pending, $code);
+        redirect_done('verify-email.php', $sent ? 'resent' : 'delivery-failed');
     }
+
     $otp = preg_replace('/\D/', '', (string) ($_POST['otp'] ?? '')) ?? '';
     $result = check_otp($pendingId, $otp);
     if ($result === 'verified') {
         $fresh = db()->prepare('SELECT * FROM users WHERE user_id = ?');
         $fresh->execute([$pendingId]);
         $user = $fresh->fetch();
+        if (!$user || $user['account_status'] !== 'active' || $user['email_verified_at'] === null) {
+            unset($_SESSION['pending_user_id']);
+            redirect_to('login.php');
+        }
         login_user($user);
         log_activity((int) $user['user_id'], 'Verified an email', 'admin', (int) $user['user_id'], mask_email($user['email']));
         redirect_to($user['role'] === 'admin' ? 'admin/index.php' : 'member/home.php');
@@ -56,12 +65,16 @@ render_header_visitor('');
       <p class="lead">We sent a 6-digit code to <strong><?= e($masked) ?></strong>.</p>
     </div>
     <?php render_form_error(); ?>
-    <div class="alert alert--success" role="status" data-flash="sent" hidden><?= success_icon() ?><p><strong>Your account is created.</strong> Check your inbox for the code to finish signing up.</p></div>
+    <div class="alert alert--success" role="status" data-flash="sent" hidden><?= success_icon() ?><p><strong>Your account is created.</strong> Check your inbox or the local mail capture for the code.</p></div>
     <div class="alert" role="status" data-flash="unverified" hidden>
       <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6h.01"/></svg>
       <p><strong>Verify your email to finish logging in.</strong> Enter the code we sent, or send a new one.</p>
     </div>
     <div class="alert alert--success" role="status" data-flash="resent" hidden><?= success_icon() ?><p><strong>A new code is on its way.</strong> Use the newest email. Older codes no longer work.</p></div>
+    <div class="alert alert--error" role="alert" data-flash="delivery-failed" hidden>
+      <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v5M10 14h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <p><strong>The code could not be delivered.</strong> Please check the local mail configuration or try resending later.</p>
+    </div>
     <div class="alert alert--error" role="alert" data-flash="invalid" hidden>
       <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v5M10 14h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       <p><strong>That code doesn't match.</strong> Check the email and try again.</p>
@@ -70,7 +83,6 @@ render_header_visitor('');
       <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v5M10 14h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       <p><strong>This code has expired.</strong> Send a new one below.</p>
     </div>
-    <div class="alert alert--success" role="status" data-flash="verified" hidden><?= success_icon() ?><p><strong>Your email is verified.</strong> Taking you to Circlo…</p></div>
     <form class="auth-card__form" action="verify-email.php" method="post" data-otp-form>
       <?= csrf_field() ?>
       <fieldset class="field field--group">
