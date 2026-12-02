@@ -129,6 +129,18 @@
   font-weight: var(--font-weight-bold);
 }
 
+.account-nav__logout {
+  margin: 0;
+}
+
+.site-nav__logout {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
 /* --------------------------------------------------------------------------
    Footer (DESIGN.md 7.2)
    -------------------------------------------------------------------------- */

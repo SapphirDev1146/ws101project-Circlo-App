@@ -49,6 +49,12 @@ function render_header_visitor(string $active): void
 
 function render_header_member(string $area, string $active): void
 {
+    $user = current_user();
+    if ($user && $user['role'] === 'admin') {
+        render_header_admin($area, $active);
+        return;
+    }
+
     $root = $area === 'member' ? '../' : '';
     $home = $area === 'member' ? 'home.php' : 'member/home.php';
     $browse = $area === 'member' ? 'browse.php' : ($area === 'root' ? 'browse.php' : '../member/browse.php');
@@ -66,18 +72,21 @@ function render_header_member(string $area, string $active): void
     echo '</nav><div class="account-nav">';
     echo '<a class="btn btn--primary" href="' . e($post) . '">Post item</a>';
     echo '<a class="site-nav__link" href="' . e($activity) . '">My activity</a>';
-    echo '<a class="site-nav__link site-nav__link--strong" href="' . e($logout) . '">Log out</a>';
+    echo '<form class="account-nav__logout" action="' . e($logout) . '" method="post">' . csrf_field();
+    echo '<button class="site-nav__link site-nav__link--strong site-nav__logout" type="submit">Log out</button></form>';
     echo '</div></header>';
 }
 
 function render_header_admin(string $area, string $active): void
 {
     $root = $area === 'root' ? '' : '../';
-    $home = $area === 'admin' ? '../member/home.php' : 'member/home.php';
-    $browse = $area === 'admin' ? '../member/browse.php' : 'member/browse.php';
-    $disaster = $area === 'admin' ? '../member/disaster-help.php' : 'member/disaster-help.php';
-    $activity = $area === 'admin' ? '../member/my-items.php' : 'member/my-items.php';
-    $adminHome = $area === 'admin' ? 'index.php' : 'admin/index.php';
+    $memberRoot = $area === 'admin' ? '../member/' : ($area === 'member' ? '' : 'member/');
+    $adminHome = $area === 'admin' ? 'index.php' : ($area === 'member' ? '../admin/index.php' : 'admin/index.php');
+    $home = $memberRoot . 'home.php';
+    $browse = $memberRoot . 'browse.php';
+    $disaster = $memberRoot . 'disaster-help.php';
+    $post = $memberRoot . 'post-item.php';
+    $activity = $memberRoot . 'my-items.php';
     $logout = $root . 'logout.php';
     echo '<header class="site-header">';
     echo '<a class="logo" href="' . e($adminHome) . '"><span class="logo__mark"><img src="' . e($root) . 'assets/logo/logo.png" alt="" width="30" height="30"></span><span class="logo__text">Circlo</span></a>';
@@ -85,9 +94,12 @@ function render_header_admin(string $area, string $active): void
     echo nav_link($home, 'Home', $active === 'home');
     echo nav_link($browse, 'Browse items', $active === 'browse');
     echo nav_link($disaster, 'Disaster help', $active === 'disaster');
+    echo nav_link($adminHome, 'Admin', $area === 'admin');
     echo '</nav><div class="account-nav">';
+    echo '<a class="btn btn--primary" href="' . e($post) . '">Post item</a>';
     echo '<a class="site-nav__link" href="' . e($activity) . '">My activity</a>';
-    echo '<a class="site-nav__link site-nav__link--strong" href="' . e($logout) . '">Log out</a>';
+    echo '<form class="account-nav__logout" action="' . e($logout) . '" method="post">' . csrf_field();
+    echo '<button class="site-nav__link site-nav__link--strong site-nav__logout" type="submit">Log out</button></form>';
     echo '</div></header>';
 }
 
@@ -147,6 +159,33 @@ function render_admin_sidebar(string $active): void
         echo e($item[1]) . '</a></li>';
     }
     echo '</ul></nav></aside>';
+}
+
+function render_verified_incident_card(array $incident, string $base): void
+{
+    $date = (string) $incident['incident_date'];
+    echo '<li><article class="need-card">';
+    echo status_badge('verified', $base);
+    echo '<h3>' . e(incident_label((string) $incident['incident_type'])) . ' · ' . e(zone_label((string) $incident['zone'])) . '</h3>';
+    echo '<p class="need-card__details"><time datetime="' . e($date) . '">' . e(format_date($date, true)) . '</time>';
+    if ($incident['people_affected'] !== null) {
+        echo ' · About ' . (int) $incident['people_affected'] . ' people affected';
+    }
+    echo '</p><p>' . e((string) $incident['description']) . '</p>';
+    echo '</article></li>';
+}
+
+function render_verified_incident_cards(array $incidents, string $base): void
+{
+    if (!$incidents) {
+        echo '<p class="lead">No verified incident reports yet.</p>';
+        return;
+    }
+    echo '<ul class="grid-needs" aria-label="Verified incident reports">';
+    foreach ($incidents as $incident) {
+        render_verified_incident_card($incident, $base);
+    }
+    echo '</ul>';
 }
 
 function begin_admin(string $active): void

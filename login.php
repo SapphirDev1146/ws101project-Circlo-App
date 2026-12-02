@@ -19,35 +19,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['password'] = 'Enter your password.';
     }
     if (!$errors) {
-        $stmt = db()->prepare('SELECT * FROM users WHERE email = ?');
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
-        $passwordOk = $user && password_verify($password, (string) $user['password_hash']);
-        if (!$passwordOk) {
-            $errors['email'] = 'Email or password is wrong.';
-        } elseif ($user['account_status'] !== 'active') {
-            $errors['email'] = 'This account is deactivated.';
-        } elseif ($user['email_verified_at'] === null) {
-            $_SESSION['pending_user_id'] = (int) $user['user_id'];
-            $code = create_otp((int) $user['user_id']);
-            send_otp_email($user, $code);
-            redirect_done('verify-email.php', 'unverified');
+        if (login_attempts_limited()) {
+            $errors['email'] = 'Too many unsuccessful attempts. Please try again later.';
         } else {
-            login_user($user);
-            if ($user['role'] === 'admin') {
-                redirect_to('admin/index.php');
+            $stmt = db()->prepare('SELECT * FROM users WHERE email = ?');
+            $stmt->execute([$email]);
+            $user = $stmt->fetch();
+            $passwordOk = $user && password_verify($password, (string) $user['password_hash']);
+            if (!$passwordOk || $user['account_status'] !== 'active') {
+                record_login_failure();
+                $errors['email'] = 'Email or password is wrong.';
+            } elseif ($user['email_verified_at'] === null) {
+                $pendingId = (int) $user['user_id'];
+                $_SESSION['pending_user_id'] = $pendingId;
+                if (resend_wait_seconds($pendingId) === 0) {
+                    $code = create_otp($pendingId);
+                    $sent = send_otp_email($user, $code);
+                    redirect_done('verify-email.php', $sent ? 'unverified' : 'delivery-failed');
+                }
+                redirect_done('verify-email.php', 'unverified');
+            } else {
+                if (password_needs_rehash((string) $user['password_hash'], PASSWORD_DEFAULT)) {
+                    $rehash = db()->prepare('UPDATE users SET password_hash = ? WHERE user_id = ?');
+                    $rehash->execute([
+                        password_hash($password, PASSWORD_DEFAULT),
+                        (int) $user['user_id'],
+                    ]);
+                }
+                login_user($user);
+                if ($user['role'] === 'admin') {
+                    redirect_to('admin/index.php');
+                }
+                $next = safe_internal_path((string) ($_POST['next'] ?? $_GET['next'] ?? ''));
+                redirect_to($next !== '' ? $next : 'member/home.php');
             }
-            $next = safe_internal_path((string) ($_POST['next'] ?? $_GET['next'] ?? ''));
-            redirect_to($next !== '' ? $next : 'member/home.php');
         }
     }
     set_errors($errors);
 }
 
-$remembered = old_raw('email', (string) ($_COOKIE['circlo_email'] ?? ''));
-if ($remembered !== '' && old_raw('email') === '') {
-    set_old(['email' => $remembered]);
-}
 $next = safe_internal_path((string) ($_GET['next'] ?? $_POST['next'] ?? ''));
 
 html_head('Log in · Circlo', 'Log in to Circlo to request, post and donate items.', '');

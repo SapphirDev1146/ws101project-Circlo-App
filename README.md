@@ -25,9 +25,11 @@ UPDATE users SET role = 'admin' WHERE user_id = 1;
 
 Log out and log in again to open the admin pages.
 
-## Email codes
+## Local authentication and email codes
 
-XAMPP does not send mail until `config/mail.php` has an SMTP host and username. Until then, each 6-digit code is written to `logs/mail.log` (the code in the database is hashed). Codes expire in 10 minutes, a resend waits 60 seconds, and 5 wrong tries require a new code.
+Registration and login use the local database. New accounts must verify their email with a 6-digit code before they can sign in. Passwords are stored with PHP's `password_hash()`. Login failures are rate-limited per IP, sessions are renewed at login, and sessions expire after 30 minutes of inactivity or 8 hours, whichever comes first.
+
+On localhost, if PHP mail delivery is not configured, the verification code is captured in `logs/mail.log`; that directory is excluded from Git and denied by Apache. Codes are hashed in the database, expire after 10 minutes, can be resent after 60 seconds, and allow five attempts. For actual email delivery, configure PHP's mail transport in `php.ini`; `config/mail.php` alone does not provide authenticated SMTP.
 
 ## Folders
 
@@ -35,7 +37,7 @@ XAMPP does not send mail until `config/mail.php` has an SMTP host and username. 
 |---|---|
 | root, `member/`, `admin/` | The pages. Visitors, signed-in members and admins. |
 | `includes/` | Shared PHP: setup, helpers, page layout, database queries |
-| `config/` | Database and mail settings |
+| `config/` | Database and OTP mail settings |
 | `database/` | `circlo.sql` and the command-line importer |
 | `css/`, `js/`, `assets/` | Styles, scripts, icons, logo and images |
 | `uploads/` | Photos people upload |
@@ -47,7 +49,7 @@ XAMPP does not send mail until `config/mail.php` has an SMTP host and username. 
 
 ## What the app does
 
-- Sign up, email check, log in, log out, and two roles (member and admin)
+- Sign up, email verification, log in, log out, and two roles (member and admin)
 - Items: post, browse, view, edit, remove (hidden, not erased), search and filter
 - Requests and handovers
 - Incident reports, assistance requests, and donation offers

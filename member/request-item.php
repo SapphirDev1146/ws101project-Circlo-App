@@ -2,6 +2,7 @@
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 require_login();
 $user = current_user();
+$today = date('Y-m-d');
 $id = (int) ($_GET['id'] ?? $_POST['item_id'] ?? 0);
 $item = $id > 0 ? fetch_item($id) : null;
 if (!$item || $item['listing_status'] === 'hidden') {
@@ -31,8 +32,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $notice === '') {
     if (strlen($message) < 10) {
         $errors['message'] = 'Write at least 10 characters.';
     }
-    if ($pickup !== '' && !valid_date($pickup)) {
-        $errors['pickup_date'] = 'Enter a real date.';
+    if ($pickup !== '') {
+        if (!valid_date($pickup)) {
+            $errors['pickup_date'] = 'Enter a real date.';
+        } elseif ($pickup < $today) {
+            $errors['pickup_date'] = 'Pick-up date cannot be in the past. Choose today or a future date.';
+        }
     }
     if ($errors) {
         set_errors($errors);
@@ -85,7 +90,11 @@ render_header_member('member', 'browse');
   <section class="form-context" aria-labelledby="item-title">
     <h2 class="visually-hidden" id="item-title">The item you're requesting</h2>
     <a class="item-card item-card--row" href="item.php?id=<?= (int) $item['item_id'] ?>">
-      <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+      <?php if (!empty($item['image_path'])): ?>
+        <img class="item-card__photo item-card__photo--img" src="../<?= e($item['image_path']) ?>" alt="" loading="lazy" decoding="async">
+      <?php else: ?>
+        <div class="item-card__photo" role="img" aria-label="Photo coming soon"></div>
+      <?php endif; ?>
       <div class="item-card__body">
         <h3 class="item-card__title"><?= e($item['title']) ?></h3>
         <p class="item-card__meta"><?= e(listing_phrase((string) $item['listing_type'])) ?> · <?= e(zone_label((string) $item['zone'])) ?> · Posted by <?= e($item['owner_name']) ?></p>
@@ -111,8 +120,8 @@ render_header_member('member', 'browse');
     </div>
     <div class="field">
       <label class="field__label" for="pickup-date">Pick-up date</label>
-      <input class="field__input" type="date" id="pickup-date" name="pickup_date" value="<?= old('pickup_date') ?>" aria-describedby="pickup-date-help">
-      <p class="field__help" id="pickup-date-help">Optional. A day you could collect it.</p>
+      <input class="field__input" type="date" id="pickup-date" name="pickup_date" min="<?= e($today) ?>" value="<?= old('pickup_date') ?>" aria-describedby="pickup-date-help pickup-date-error" data-error-min="Pick-up date cannot be in the past. Choose today or a future date.">
+      <p class="field__help" id="pickup-date-help">Optional. Choose today or a future day you could collect it.</p>
       <?php error_block('pickup-date-error', 'pickup_date'); ?>
     </div>
     <div class="form__actions">

@@ -1,8 +1,8 @@
 <?php
 /**
- * SMTP settings for the 6-digit email code.
- * Leave host empty on a plain XAMPP install. The code is then written to logs/mail.log
- * so you can finish sign-up without a mail server. Fill these in to send real email.
+ * The OTP flow uses PHP mail() and falls back to protected local mail capture.
+ * PHP's native mail() transport settings are configured in php.ini; these SMTP
+ * credential fields are retained for compatibility but are not used by mail().
  */
 return [
     'host' => '',

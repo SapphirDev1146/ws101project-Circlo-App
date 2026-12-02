@@ -87,6 +87,20 @@ function current_user(): ?array
     if (empty($_SESSION['user_id'])) {
         return null;
     }
+    $now = time();
+    $createdAt = (int) ($_SESSION['auth_created_at'] ?? 0);
+    $lastActivity = (int) ($_SESSION['auth_last_activity'] ?? 0);
+    if ($createdAt < 1 || $lastActivity < 1) {
+        $createdAt = $now;
+        $lastActivity = $now;
+        $_SESSION['auth_created_at'] = $createdAt;
+    }
+    if ($createdAt > $now || $lastActivity > $now || $now - $lastActivity >= 1800 || $now - $createdAt >= 28800) {
+        unset($_SESSION['user_id'], $_SESSION['auth_created_at'], $_SESSION['auth_last_activity'], $_SESSION['pending_user_id']);
+        session_regenerate_id(true);
+        return null;
+    }
+    $_SESSION['auth_last_activity'] = $now;
     static $cached = false;
     static $user = null;
     if ($cached) {
@@ -105,7 +119,7 @@ function current_user(): ?array
         return null;
     }
     if (!$row || $row['account_status'] !== 'active' || $row['email_verified_at'] === null) {
-        unset($_SESSION['user_id']);
+        unset($_SESSION['user_id'], $_SESSION['auth_created_at'], $_SESSION['auth_last_activity']);
         $user = null;
         return null;
     }
@@ -447,11 +461,9 @@ function mask_email(string $email): string
     }
     $name = $pieces[0];
     $length = strlen($name);
-    if ($length <= 2) {
-        $masked = substr($name, 0, 1) . '•••';
-    } else {
-        $masked = substr($name, 0, 1) . '•••' . substr($name, -1);
-    }
+    $masked = $length <= 2
+        ? substr($name, 0, 1) . '•••'
+        : substr($name, 0, 1) . '•••' . substr($name, -1);
     return $masked . '@' . $pieces[1];
 }
 
@@ -460,15 +472,29 @@ function create_otp(int $userId): string
     $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
     $hash = password_hash($code, PASSWORD_DEFAULT);
     $pdo = db();
-    $close = $pdo->prepare(
-        'UPDATE email_verifications SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL'
-    );
-    $close->execute([$userId]);
-    $insert = $pdo->prepare(
-        'INSERT INTO email_verifications (user_id, code_hash, attempts, sent_at, expires_at)
-         VALUES (?, ?, 0, NOW(), DATE_ADD(NOW(), INTERVAL 10 MINUTE))'
-    );
-    $insert->execute([$userId, $hash]);
+    $ownsTransaction = !$pdo->inTransaction();
+    if ($ownsTransaction) {
+        $pdo->beginTransaction();
+    }
+    try {
+        $close = $pdo->prepare(
+            'UPDATE email_verifications SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL'
+        );
+        $close->execute([$userId]);
+        $insert = $pdo->prepare(
+            'INSERT INTO email_verifications (user_id, code_hash, attempts, sent_at, expires_at)
+             VALUES (?, ?, 0, NOW(), DATE_ADD(NOW(), INTERVAL 10 MINUTE))'
+        );
+        $insert->execute([$userId, $hash]);
+        if ($ownsTransaction) {
+            $pdo->commit();
+        }
+    } catch (Throwable $error) {
+        if ($ownsTransaction && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $error;
+    }
     return $code;
 }
 
@@ -477,20 +503,27 @@ function send_otp_email(array $user, string $code): bool
     $config = require CIRCLO_ROOT . '/config/mail.php';
     $subject = 'Your Circlo code';
     $body = "Your Circlo code is {$code}.\n\nIt expires in 10 minutes. If you did not sign up, you can ignore this email.";
-    $host = trim((string) ($config['host'] ?? ''));
-    if ($host !== '' && trim((string) ($config['username'] ?? '')) !== '') {
-        $sent = smtp_send($config, (string) $user['email'], $subject, $body);
-        if ($sent) {
-            return true;
-        }
-        log_error('SMTP could not send the verification email to user ' . (int) $user['user_id']);
+    if (smtp_send($config, (string) $user['email'], $subject, $body)) {
+        return true;
     }
+    log_error('Email delivery failed for verification user ' . (int) $user['user_id']);
+
+    $remoteAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    if (!in_array($remoteAddress, ['127.0.0.1', '::1'], true)) {
+        log_error('No local verification email transport is available.');
+        return false;
+    }
+
     $dir = CIRCLO_ROOT . '/logs';
-    if (!is_dir($dir)) {
-        mkdir($dir, 0755, true);
+    if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
+        log_error('Could not create the local email capture directory.');
+        return false;
     }
-    $line = date('c') . ' to=' . $user['email'] . ' subject="' . $subject . '" code=' . $code . PHP_EOL;
-    file_put_contents($dir . '/mail.log', $line, FILE_APPEND | LOCK_EX);
+    $line = date('c') . ' to=' . (string) $user['email'] . ' code=' . $code . PHP_EOL;
+    if (file_put_contents($dir . '/mail.log', $line, FILE_APPEND | LOCK_EX) === false) {
+        log_error('Could not save the local verification email.');
+        return false;
+    }
     return true;
 }
 
@@ -506,37 +539,66 @@ function check_otp(int $userId, string $code): string
     if (!preg_match('/^\d{6}$/', $code)) {
         return 'invalid';
     }
-    $stmt = db()->prepare(
-        'SELECT verification_id, code_hash, attempts, expires_at
-         FROM email_verifications
-         WHERE user_id = ? AND used_at IS NULL
-         ORDER BY sent_at DESC
-         LIMIT 1'
-    );
-    $stmt->execute([$userId]);
-    $row = $stmt->fetch();
-    if (!$row) {
-        return 'expired';
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $stmt = $pdo->prepare(
+            'SELECT verification_id, code_hash, attempts, expires_at
+             FROM email_verifications
+             WHERE user_id = ? AND used_at IS NULL
+             ORDER BY sent_at DESC, verification_id DESC
+             LIMIT 1
+             FOR UPDATE'
+        );
+        $stmt->execute([$userId]);
+        $row = $stmt->fetch();
+        if (!$row || strtotime((string) $row['expires_at']) < time() || (int) $row['attempts'] >= 5) {
+            $pdo->commit();
+            return 'expired';
+        }
+        if (!password_verify($code, (string) $row['code_hash'])) {
+            $update = $pdo->prepare(
+                'UPDATE email_verifications SET attempts = attempts + 1
+                 WHERE verification_id = ? AND used_at IS NULL'
+            );
+            $update->execute([(int) $row['verification_id']]);
+            $pdo->commit();
+            return ((int) $row['attempts'] + 1) >= 5 ? 'expired' : 'invalid';
+        }
+
+        $used = $pdo->prepare(
+            'UPDATE email_verifications SET used_at = NOW()
+             WHERE verification_id = ? AND used_at IS NULL'
+        );
+        $used->execute([(int) $row['verification_id']]);
+        if ($used->rowCount() !== 1) {
+            $pdo->rollBack();
+            return 'expired';
+        }
+        $verify = $pdo->prepare(
+            'UPDATE users SET email_verified_at = NOW()
+             WHERE user_id = ? AND account_status = \'active\' AND email_verified_at IS NULL'
+        );
+        $verify->execute([$userId]);
+        if ($verify->rowCount() !== 1) {
+            $pdo->commit();
+            return 'expired';
+        }
+        $pdo->commit();
+        return 'verified';
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $error;
     }
-    if (strtotime((string) $row['expires_at']) < time() || (int) $row['attempts'] >= 5) {
-        return 'expired';
-    }
-    if (!password_verify($code, (string) $row['code_hash'])) {
-        $update = db()->prepare('UPDATE email_verifications SET attempts = attempts + 1 WHERE verification_id = ?');
-        $update->execute([(int) $row['verification_id']]);
-        return ((int) $row['attempts'] + 1) >= 5 ? 'expired' : 'invalid';
-    }
-    $used = db()->prepare('UPDATE email_verifications SET used_at = NOW() WHERE verification_id = ?');
-    $used->execute([(int) $row['verification_id']]);
-    $verify = db()->prepare('UPDATE users SET email_verified_at = NOW() WHERE user_id = ?');
-    $verify->execute([$userId]);
-    return 'verified';
 }
 
 function resend_wait_seconds(int $userId): int
 {
     $stmt = db()->prepare(
-        'SELECT sent_at FROM email_verifications WHERE user_id = ? ORDER BY sent_at DESC LIMIT 1'
+        'SELECT sent_at FROM email_verifications
+         WHERE user_id = ? ORDER BY sent_at DESC, verification_id DESC LIMIT 1'
     );
     $stmt->execute([$userId]);
     $sent = $stmt->fetchColumn();
@@ -551,14 +613,31 @@ function login_user(array $user): void
 {
     session_regenerate_id(true);
     $_SESSION['user_id'] = (int) $user['user_id'];
-    unset($_SESSION['pending_user_id']);
-    setcookie('circlo_email', (string) $user['email'], [
-        'expires' => time() + 60 * 60 * 24 * 30,
-        'path' => app_cookie_path(),
-        'httponly' => true,
-        'samesite' => 'Lax',
-        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-    ]);
+    $_SESSION['auth_created_at'] = time();
+    $_SESSION['auth_last_activity'] = time();
+    unset($_SESSION['pending_user_id'], $_SESSION['csrf_token']);
+}
+
+function login_attempts_limited(): bool
+{
+    $ipAddress = clean_text((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 45);
+    $stmt = db()->prepare(
+        "SELECT COUNT(*) FROM activity_logs
+         WHERE action = 'Failed login'
+           AND ip_address = ?
+           AND created_at >= NOW() - INTERVAL 15 MINUTE"
+    );
+    $stmt->execute([$ipAddress]);
+    return (int) $stmt->fetchColumn() >= 10;
+}
+
+function record_login_failure(): void
+{
+    $stmt = db()->prepare(
+        "INSERT INTO activity_logs (actor_id, action, entity_type, entity_id, details, ip_address)
+         VALUES (NULL, 'Failed login', 'admin', NULL, 'Credentials rejected', ?)"
+    );
+    $stmt->execute([clean_text((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 45)]);
 }
 
 function log_activity(?int $actorId, string $action, string $entityType, ?int $entityId, ?string $details): void

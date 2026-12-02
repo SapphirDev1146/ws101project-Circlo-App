@@ -32,6 +32,12 @@
     if (input.type === "tel" && !PH_MOBILE.test(value.replace(/[\s\-()]/g, ""))) {
       return input.getAttribute("data-error-tel") || "Enter a mobile number like 0917 123 4567.";
     }
+    if (input.type === "date") {
+      var minDate = input.getAttribute("min");
+      if (minDate && value < minDate) {
+        return input.getAttribute("data-error-min") || "Choose a date on or after " + minDate + ".";
+      }
+    }
     if (input.type === "number") {
       var number = Number(value);
       var minValue = input.getAttribute("min");
