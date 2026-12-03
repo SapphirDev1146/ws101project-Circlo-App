@@ -41,13 +41,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($errors) {
         set_errors($errors);
     } else {
-        $stmt = db()->prepare(
-            'INSERT INTO assistance_requests (requester_id, need, quantity_text, incident_type, people, zone, urgency, details)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        $uid = (int) $user['user_id'];
+        $pdo = db();
+        $pdo->beginTransaction();
+        lock_user_row($uid);
+        $open = $pdo->prepare(
+            "SELECT need FROM assistance_requests WHERE requester_id = ? AND status IN ('pending', 'in_progress')"
         );
-        $stmt->execute([(int) $user['user_id'], $need, $quantity, $type, $people, $zone, $urgency, $details !== '' ? $details : null]);
-        log_activity((int) $user['user_id'], 'Asked for help', 'donations', (int) db()->lastInsertId(), $need);
-        redirect_done('donations-reports.php', 'help');
+        $open->execute([$uid]);
+        $openNeeds = array_map('mb_strtolower', $open->fetchAll(PDO::FETCH_COLUMN));
+        if (in_array(mb_strtolower($need), $openNeeds, true)) {
+            $errors['need'] = 'You already asked for this. You can follow it in Donations and reports.';
+        } elseif (count($openNeeds) >= 3) {
+            $errors['need'] = 'You already have 3 open requests for help. Wait until one is resolved before asking again.';
+        } elseif (too_many_recent('assistance_requests', $uid)) {
+            $errors['need'] = rate_limit_message();
+        }
+        if ($errors) {
+            $pdo->rollBack();
+            set_errors($errors);
+        } else {
+            $stmt = $pdo->prepare(
+                'INSERT INTO assistance_requests (requester_id, need, quantity_text, incident_type, people, zone, urgency, details)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+            );
+            $stmt->execute([$uid, $need, $quantity, $type, $people, $zone, $urgency, $details !== '' ? $details : null]);
+            $needId = (int) $pdo->lastInsertId();
+            $pdo->commit();
+            log_activity($uid, 'Asked for help', 'donations', $needId, $need);
+            redirect_done('donations-reports.php', 'help');
+        }
     }
 }
 

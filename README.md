@@ -1,37 +1,55 @@
 # Circlo
 
-Circlo is a neighborhood web app for giving and lending reusable items, and for organizing help after a disaster. The pages keep the existing HTML and CSS design. PHP and MySQL save the data.
+Circlo is a neighborhood web app for giving and lending reusable items, and for organizing help after a disaster. PHP and MySQL save the data.
 
 ## Run it on XAMPP
 
 1. Start **Apache** and **MySQL** in the XAMPP Control Panel.
 2. Open phpMyAdmin: `http://localhost/phpmyadmin`
-3. Import `database/circlo.sql` (this creates `circlo_db` and the sample rows).
-4. Open `http://localhost/CircloApp/`
+3. Import `database/circlo.sql`. This creates `circlo_db` with its tables and the item categories. It has no user accounts.
+4. Open the project folder in the browser, for example `http://localhost/Circlo%20Final%20Version/`
 
-On this computer, Windows MySQL already uses port 3306, and XAMPP MySQL is set to port **3307** in `C:\xampp\mysql\bin\my.ini`. The app tries 3306, then 3307, with user `root` and no password. To force a port or password, set `CIRCLO_DB_HOST`, `CIRCLO_DB_PORT`, `CIRCLO_DB_NAME`, `CIRCLO_DB_USER`, or `CIRCLO_DB_PASS`.
+The app tries MySQL on port 3306, then 3307, with user `root` and no password. To force a port or password, set `CIRCLO_DB_HOST`, `CIRCLO_DB_PORT`, `CIRCLO_DB_NAME`, `CIRCLO_DB_USER`, or `CIRCLO_DB_PASS`.
 
-If the `mysql` command cannot log in, import with:
+If the `mysql` command cannot log in, import from the command line. It does not run from the browser.
 
 `C:\xampp\php\php.exe database\import.php`
 
-## Test logins
+## Make an admin account
 
-Every sample password is `Circlo123`.
+Sign up and verify the email, then run this in phpMyAdmin with that account's `user_id`:
 
-| Email | Role |
+```sql
+UPDATE users SET role = 'admin' WHERE user_id = 1;
+```
+
+Log out and log in again to open the admin pages.
+
+## Local authentication and email codes
+
+Registration and login use the local database. New accounts must verify their email with a 6-digit code before they can sign in. Passwords are stored with PHP's `password_hash()`. Login failures are rate-limited per IP, sessions are renewed at login, and sessions expire after 30 minutes of inactivity or 8 hours, whichever comes first.
+
+On localhost, if PHP mail delivery is not configured, the verification code is captured in `logs/mail.log`; that directory is excluded from Git and denied by Apache. Codes are hashed in the database, expire after 10 minutes, can be resent after 60 seconds, and allow five attempts. For actual email delivery, configure PHP's mail transport in `php.ini`; `config/mail.php` alone does not provide authenticated SMTP.
+
+## Folders
+
+| Folder | What it holds |
 |---|---|
-| admin@circlo.test | Admin |
-| maria@circlo.test | Member |
-| carlo@circlo.test | Deactivated member |
+| root, `member/`, `admin/` | The pages. Visitors, signed-in members and admins. |
+| `includes/` | Shared PHP: setup, helpers, page layout, database queries |
+| `config/` | Database and OTP mail settings |
+| `database/` | `circlo.sql` and the command-line importer |
+| `css/`, `js/`, `assets/` | Styles, scripts, icons, logo and images |
+| `uploads/` | Photos people upload |
+| `logs/` | Error, activity and mail logs (not in git) |
+| `docs/` | `DESIGN.md`, the design spec |
+| `_prototypes/` | The original static HTML pages. The app does not use them. |
 
-## Email codes
-
-XAMPP does not send mail until `config/mail.php` has an SMTP host and username. Until then, each 6-digit code is written to `logs/mail.log` (the code in the database is hashed). Codes expire in 10 minutes, a resend waits 60 seconds, and 5 wrong tries require a new code.
+`includes/`, `config/`, `database/` and `logs/` are blocked from the browser.
 
 ## What the app does
 
-- Sign up, email check, log in, log out, and two roles (member and admin)
+- Sign up, email verification, log in, log out, and two roles (member and admin)
 - Items: post, browse, view, edit, remove (hidden, not erased), search and filter
 - Requests and handovers
 - Incident reports, assistance requests, and donation offers

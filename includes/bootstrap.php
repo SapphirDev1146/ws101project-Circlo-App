@@ -7,18 +7,17 @@ define('CIRCLO_ROOT', dirname(__DIR__));
 
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
+ini_set('session.use_trans_sid', '0');
+ini_set('session.gc_maxlifetime', '28800');
 
 require_once CIRCLO_ROOT . '/config/database.php';
 require_once CIRCLO_ROOT . '/includes/helpers.php';
 
-$cookiePath = app_web_base();
-if ($cookiePath === '') {
-    $cookiePath = '/';
-}
-
 session_set_cookie_params([
     'lifetime' => 0,
-    'path' => $cookiePath,
+    'path' => app_cookie_path(),
     'httponly' => true,
     'samesite' => 'Lax',
     'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',

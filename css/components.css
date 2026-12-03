@@ -129,6 +129,18 @@
   font-weight: var(--font-weight-bold);
 }
 
+.account-nav__logout {
+  margin: 0;
+}
+
+.site-nav__logout {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
 /* --------------------------------------------------------------------------
    Footer (DESIGN.md 7.2)
    -------------------------------------------------------------------------- */
@@ -592,7 +604,8 @@ button.chip:hover > .icon {
   display: grid;
   place-items: center;
   width: 100%;
-  aspect-ratio: 2 / 1;       /* about 302 × 150 per 7.6 */
+  aspect-ratio: 16 / 10;
+  max-height: 160px;
   object-fit: cover;
   background-color: var(--color-neutral-soft);
   background-image:
@@ -602,6 +615,12 @@ button.chip:hover > .icon {
   background-size: 100% 100%, 100% 100%, 16px 16px;
   background-position: center, center, 0 0;
   background-repeat: no-repeat, no-repeat, repeat;
+}
+
+.item-card__photo--img {
+  display: block;
+  height: auto;
+  background-image: none;
 }
 
 .item-card__glyph {
@@ -2540,7 +2559,7 @@ a.pagination__link:hover {
 .steps {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-10);
   list-style: none;
   padding: 0;
@@ -2723,10 +2742,10 @@ a.pagination__link:hover {
   }
 
   .hero { padding-block: var(--space-12) var(--space-16); }
-  .hero__inner { grid-template-columns: 1fr; }
+  .hero__inner { grid-template-columns: minmax(0, 1fr); }
   .hero__stats { gap: var(--space-6); flex-wrap: wrap; }
 
-  .steps { grid-template-columns: 1fr; gap: var(--space-6); }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
   .steps::before {
     top: 0;
     bottom: 0;
@@ -2737,7 +2756,7 @@ a.pagination__link:hover {
   }
 
   .cta-band {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: var(--space-10) var(--space-6);
   }
 
@@ -2781,7 +2800,7 @@ a.pagination__link:hover {
 
 @media (max-width: 639px) {
   .site-header:has(.account-nav > :nth-child(3)) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .account-nav:has(> :nth-child(3)) {
@@ -2809,7 +2828,7 @@ a.pagination__link:hover {
 
 @media (max-width: 359px) {
   .site-header {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .account-nav {
@@ -2820,5 +2839,107 @@ a.pagination__link:hover {
 
   .site-header .site-nav {
     grid-row: 3;
+  }
+}
+
+.carousel {
+  position: relative;
+}
+
+.grid-items.carousel__track {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * var(--space-6)) / 4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--space-1);
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: var(--space-1);
+  margin: calc(-1 * var(--space-1));
+}
+
+.carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel__track > li {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.carousel__track > li:last-child {
+  scroll-snap-align: end;
+}
+
+.carousel__btn {
+  position: absolute;
+  top: 80px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border: var(--border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-primary);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.carousel__btn[hidden] {
+  display: none;
+}
+
+.carousel__btn:hover {
+  background-color: var(--color-surface-soft);
+}
+
+.carousel__btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.carousel__btn--prev {
+  left: calc(-1 * var(--tap-min) / 2);
+}
+
+.carousel__btn--next {
+  right: calc(-1 * var(--tap-min) / 2);
+}
+
+@media (max-width: 1279px) {
+  .grid-items.carousel__track {
+    grid-auto-columns: calc((100% - 2 * var(--space-6)) / 3);
+  }
+}
+
+@media (max-width: 1023px) {
+  .grid-items.carousel__track {
+    grid-auto-columns: calc((100% - var(--space-6)) / 2);
+  }
+}
+
+@media (max-width: 639px) {
+  .grid-items.carousel__track {
+    grid-auto-columns: 85%;
+  }
+
+  .carousel__btn--prev {
+    left: calc(-1 * var(--space-3));
+  }
+
+  .carousel__btn--next {
+    right: calc(-1 * var(--space-3));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid-items.carousel__track {
+    scroll-behavior: auto;
   }
 }

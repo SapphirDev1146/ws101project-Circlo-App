@@ -73,11 +73,19 @@ function render_browse_screen(string $base, string $self, string $itemPage): voi
 
 function render_disaster_screen(string $base, string $self, bool $member): void
 {
-    $filters = assistance_filters();
-    $result = fetch_needs($filters, true, 6);
-    $rows = $result['rows'];
-    $tallies = $result['tallies'];
-    $page = $result['page'];
+    $view = one_of($_GET['view'] ?? '', ['needs', 'reports']);
+    if ($view === 'reports') {
+        $result = fetch_verified_incidents(max(1, (int) ($_GET['page'] ?? 1)));
+        $rows = $result['rows'];
+        $page = $result['page'];
+    } else {
+        $view = 'needs';
+        $filters = assistance_filters();
+        $result = fetch_needs($filters, true, 6);
+        $rows = $result['rows'];
+        $tallies = $result['tallies'];
+        $page = $result['page'];
+    }
     $report = $member ? 'report-incident.php' : 'login.php?next=' . rawurlencode('member/report-incident.php');
     $ask = $member ? 'ask-for-help.php' : 'login.php?next=' . rawurlencode('member/ask-for-help.php');
     ?>
@@ -95,6 +103,25 @@ function render_disaster_screen(string $base, string $self, bool $member): void
           <a class="btn btn--secondary" href="<?= e($ask) ?>">Ask for help</a>
         </div>
       </div>
+      <nav class="tabs" aria-label="Disaster help sections">
+        <ul class="tabs__list">
+          <li><a class="tabs__link" href="<?= e($self) ?>"<?= $view === 'needs' ? ' aria-current="page"' : '' ?>>Help requests</a></li>
+          <li><a class="tabs__link" href="<?= e($self . '?view=reports') ?>"<?= $view === 'reports' ? ' aria-current="page"' : '' ?>>Verified reports</a></li>
+        </ul>
+      </nav>
+      <?php if ($view === 'reports'): ?>
+        <section aria-labelledby="verified-reports-title">
+          <div class="page-head">
+            <h2 id="verified-reports-title">Verified incident reports</h2>
+            <p class="lead">Incident reports reviewed and verified by Circlo admins.</p>
+          </div>
+          <div class="results-bar">
+            <p class="results-bar__count"><?= e(count_label($page['total'], 'report', 'reports')) ?></p>
+          </div>
+          <?php render_verified_incident_cards($rows, $base); ?>
+          <?php render_pagination($self, $page['page'], $page['pages']); ?>
+        </section>
+      <?php else: ?>
       <form class="toolbar toolbar--panel" role="search" action="<?= e($self) ?>" method="get" aria-label="Search needs" data-filter-form="needs-list" data-filter-live>
         <fieldset class="segmented toolbar__segmented">
           <legend class="field__legend">Urgency</legend>
@@ -157,12 +184,19 @@ function render_disaster_screen(string $base, string $self, bool $member): void
         <button class="link" type="button" data-filter-clear="needs-list" hidden>Clear all</button>
       </div>
       <ul class="grid-needs" id="needs-list" data-sort="urgency" aria-labelledby="needs-title" data-filter-list data-filter-noun="need">
+        <?php
+          $viewer = current_user();
+          $offeredIds = $viewer ? open_offer_need_ids((int) $viewer['user_id']) : [];
+          $activity = $member ? 'donations-reports.php' : 'member/donations-reports.php';
+        ?>
         <?php foreach ($rows as $need): ?>
           <?php
             $offer = $member
                 ? 'offer-donation.php?need=' . (int) $need['request_id']
-                : 'login.php?next=' . rawurlencode('member/offer-donation.php?need=' . (int) $need['request_id']);
-            render_need_card($need, $base, $offer);
+                : ($viewer
+                    ? 'member/offer-donation.php?need=' . (int) $need['request_id']
+                    : 'login.php?next=' . rawurlencode('member/offer-donation.php?need=' . (int) $need['request_id']));
+            render_need_card($need, $base, $offer, true, need_card_state($need, $viewer, $offeredIds), $activity);
           ?>
         <?php endforeach; ?>
       </ul>
@@ -173,6 +207,7 @@ function render_disaster_screen(string $base, string $self, bool $member): void
         <a class="btn btn--secondary" href="<?= e($self) ?>">Clear filters</a>
       </div>
       <?php render_pagination($self, $page['page'], $page['pages']); ?>
+      <?php endif; ?>
       <p class="section-note">Circlo is not an emergency response service. If someone is in danger, call your local emergency number first.</p>
     </div></main>
     <?php

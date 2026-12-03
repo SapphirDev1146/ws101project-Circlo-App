@@ -19,35 +19,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['password'] = 'Enter your password.';
     }
     if (!$errors) {
-        $stmt = db()->prepare('SELECT * FROM users WHERE email = ?');
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
-        $passwordOk = $user && password_verify($password, (string) $user['password_hash']);
-        if (!$passwordOk) {
-            $errors['email'] = 'Email or password is wrong.';
-        } elseif ($user['account_status'] !== 'active') {
-            $errors['email'] = 'This account is deactivated.';
-        } elseif ($user['email_verified_at'] === null) {
-            $_SESSION['pending_user_id'] = (int) $user['user_id'];
-            $code = create_otp((int) $user['user_id']);
-            send_otp_email($user, $code);
-            redirect_done('verify_email.php', 'unverified');
+        if (login_attempts_limited()) {
+            $errors['email'] = 'Too many unsuccessful attempts. Please try again later.';
         } else {
-            login_user($user);
-            if ($user['role'] === 'admin') {
-                redirect_to('admin/index.php');
+            $stmt = db()->prepare('SELECT * FROM users WHERE email = ?');
+            $stmt->execute([$email]);
+            $user = $stmt->fetch();
+            $passwordOk = $user && password_verify($password, (string) $user['password_hash']);
+            if (!$passwordOk || $user['account_status'] !== 'active') {
+                record_login_failure();
+                $errors['email'] = 'Email or password is wrong.';
+            } elseif ($user['email_verified_at'] === null) {
+                $pendingId = (int) $user['user_id'];
+                $_SESSION['pending_user_id'] = $pendingId;
+                if (resend_wait_seconds($pendingId) === 0) {
+                    $code = create_otp($pendingId);
+                    $sent = send_otp_email($user, $code);
+                    redirect_done('verify-email.php', $sent ? 'unverified' : 'delivery-failed');
+                }
+                redirect_done('verify-email.php', 'unverified');
+            } else {
+                if (password_needs_rehash((string) $user['password_hash'], PASSWORD_DEFAULT)) {
+                    $rehash = db()->prepare('UPDATE users SET password_hash = ? WHERE user_id = ?');
+                    $rehash->execute([
+                        password_hash($password, PASSWORD_DEFAULT),
+                        (int) $user['user_id'],
+                    ]);
+                }
+                login_user($user);
+                if ($user['role'] === 'admin') {
+                    redirect_to('admin/index.php');
+                }
+                $next = safe_internal_path((string) ($_POST['next'] ?? $_GET['next'] ?? ''));
+                redirect_to($next !== '' ? $next : 'member/home.php');
             }
-            $next = safe_internal_path((string) ($_POST['next'] ?? $_GET['next'] ?? ''));
-            redirect_to($next !== '' ? $next : 'member/home.php');
         }
     }
     set_errors($errors);
 }
 
-$remembered = old_raw('email', (string) ($_COOKIE['circlo_email'] ?? ''));
-if ($remembered !== '' && old_raw('email') === '') {
-    set_old(['email' => $remembered]);
-}
 $next = safe_internal_path((string) ($_GET['next'] ?? $_POST['next'] ?? ''));
 
 html_head('Log in · Circlo', 'Log in to Circlo to request, post and donate items.', '');
@@ -68,7 +78,7 @@ render_header_visitor('');
       <div class="alert__body">
         <p class="alert__title">Verify your email to log in.</p>
         <p>We sent a 6-digit code when you signed up.</p>
-        <a class="link" href="verify_email.php?done=unverified">Enter your code <span class="link__arrow" aria-hidden="true">→</span></a>
+        <a class="link" href="verify-email.php?done=unverified">Enter your code <span class="link__arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
     <form class="auth-card__form" action="login.php" method="post" data-validate>

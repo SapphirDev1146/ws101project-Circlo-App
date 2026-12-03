@@ -39,6 +39,7 @@ $needs = db()->query(
      JOIN users u ON u.user_id = a.requester_id
      WHERE a.status <> 'resolved' ORDER BY " . urgency_order_sql() . ' LIMIT 3'
 )->fetchAll();
+$verifiedReports = fetch_verified_incidents(1, 3)['rows'];
 
 $logs = db()->prepare(
     'SELECT * FROM activity_logs WHERE actor_id = ? ORDER BY created_at DESC LIMIT 3'
@@ -169,6 +170,17 @@ render_header_member('member', 'home');
             </ul>
           </section>
         </div>
+        <section class="panel" aria-labelledby="verified-reports-title">
+          <div class="page-head page-head--split">
+            <div class="page-head__text">
+              <p class="eyebrow eyebrow--needs">Disaster help</p>
+              <h2 id="verified-reports-title">Verified incident reports</h2>
+              <p class="lead">Recent reports reviewed and verified by Circlo admins.</p>
+            </div>
+            <a class="link link--needs" href="disaster-help.php?view=reports">See all verified reports <span class="link__arrow" aria-hidden="true">→</span></a>
+          </div>
+          <?php render_verified_incident_cards($verifiedReports, '../'); ?>
+        </section>
       </div>
     </div>
   </div>
@@ -182,12 +194,12 @@ render_header_member('member', 'home');
         </div>
         <a class="link" href="browse.php">Browse items <span class="link__arrow" aria-hidden="true">→</span></a>
       </div>
-      <ul class="grid-items">
-        <?php foreach ($newItems as $item): ?>
-          <?php render_item_card($item, '../', 'item.php?id=' . (int) $item['item_id']); ?>
-        <?php endforeach; ?>
-      </ul>
+      <?php if ($newItems): ?>
+        <?php render_item_carousel($newItems, '../', 'item.php', 'member-new-items', 'New items from your neighbors'); ?>
+      <?php else: ?>
+        <p class="lead">No items have been posted yet.</p>
+      <?php endif; ?>
     </div>
   </section>
 </main>
-<?php html_end(['../js/form-validate.js']); ?>
+<?php html_end(['../js/form-validate.js', '../js/carousel.js']); ?>

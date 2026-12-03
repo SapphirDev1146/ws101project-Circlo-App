@@ -35,17 +35,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($errors) {
         set_errors($errors);
     } else {
-        $insert = db()->prepare(
-            'INSERT INTO users (full_name, email, password_hash, role) VALUES (?, ?, ?, ?)'
-        );
-        $insert->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT), 'member']);
-        $userId = (int) db()->lastInsertId();
-        $_SESSION['pending_user_id'] = $userId;
-        $user = ['user_id' => $userId, 'email' => $email, 'full_name' => $name];
-        $code = create_otp($userId);
-        send_otp_email($user, $code);
-        log_activity($userId, 'Created an account', 'admin', $userId, $email);
-        redirect_done('verify_email.php', 'sent');
+        $pdo = db();
+        $pdo->beginTransaction();
+        try {
+            $insert = $pdo->prepare(
+                'INSERT INTO users (full_name, email, password_hash, role) VALUES (?, ?, ?, ?)'
+            );
+            $insert->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT), 'member']);
+            $userId = (int) $pdo->lastInsertId();
+            $code = create_otp($userId);
+            $pdo->commit();
+        } catch (PDOException $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            if (($error->errorInfo[1] ?? null) !== 1062) {
+                throw $error;
+            }
+            $errors['email'] = 'This email already has an account.';
+            set_errors($errors);
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+        if (!$errors) {
+            $_SESSION['pending_user_id'] = $userId;
+            $user = ['user_id' => $userId, 'email' => $email, 'full_name' => $name];
+            $sent = send_otp_email($user, $code);
+            log_activity($userId, 'Created an account', 'admin', $userId, $email);
+            redirect_done('verify-email.php', $sent ? 'sent' : 'delivery-failed');
+        }
     }
 }
 

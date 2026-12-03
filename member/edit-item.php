@@ -7,6 +7,9 @@ $item = $id > 0 ? fetch_item($id) : null;
 if (!$item || (int) $item['owner_id'] !== (int) $user['user_id'] || $item['listing_status'] === 'hidden') {
     show_not_found('../', 'Item not found', 'You can only edit an item you posted.', 'my-items.php', 'Back to My items');
 }
+if ($item['listing_status'] !== 'available') {
+    show_not_found('../', 'Item cannot be edited', 'You can edit an item only while it is available. Once a request is accepted, its details stay as the neighbor saw them.', 'my-items.php', 'Back to My items');
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
@@ -15,6 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $type = one_of($_POST['listing_type'] ?? '', ['give', 'lend']);
     $quantity = (int) ($_POST['quantity'] ?? 0);
     $zone = one_of($_POST['location'] ?? '', array_keys(zones()));
+    $pickupSpot = clean_text($_POST['pickup_spot'] ?? '', 120);
     $description = clean_text($_POST['description'] ?? '', 500);
     set_old([
         'title' => $title,
@@ -22,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'listing_type' => $type,
         'quantity' => (string) $quantity,
         'location' => $zone,
+        'pickup_spot' => $pickupSpot,
         'description' => $description,
     ]);
     $errors = [];
@@ -39,19 +44,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['quantity'] = 'Enter a number from 1 to 99.';
     }
     if ($zone === '') {
-        $errors['location'] = 'Choose where neighbors can pick it up.';
+        $errors['location'] = 'Choose your area.';
+    }
+    if ($pickupSpot === '') {
+        $errors['pickup_spot'] = 'Enter where neighbors can pick it up.';
+    }
+    $dup = db()->prepare(
+        "SELECT 1 FROM items WHERE owner_id = ? AND title = ? AND item_id <> ? AND listing_status IN ('available', 'reserved') LIMIT 1"
+    );
+    $dup->execute([(int) $user['user_id'], $title, (int) $item['item_id']]);
+    if ($title !== '' && $dup->fetchColumn()) {
+        $errors['title'] = 'You already have another item with this name.';
     }
     $photo = upload_photo($_FILES['photo'] ?? [], 'items');
     if (upload_error() !== '') {
         $errors['photo'] = upload_error();
     }
     if ($errors) {
+        discard_upload($photo);
         set_errors($errors);
     } else {
         $path = $photo ?: $item['image_path'];
         $stmt = db()->prepare(
-            'UPDATE items SET category_id = ?, title = ?, description = ?, listing_type = ?, quantity = ?, zone = ?, image_path = ?
-             WHERE item_id = ? AND owner_id = ?'
+            'UPDATE items SET category_id = ?, title = ?, description = ?, listing_type = ?, quantity = ?, zone = ?, pickup_spot = ?, image_path = ?
+             WHERE item_id = ? AND owner_id = ? AND listing_status = \'available\''
         );
         $stmt->execute([
             (int) $categoryRow['category_id'],
@@ -60,6 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $type,
             $quantity,
             $zone,
+            $pickupSpot,
             $path,
             (int) $item['item_id'],
             (int) $user['user_id'],
@@ -74,6 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'listing_type' => $item['listing_type'],
         'quantity' => (string) $item['quantity'],
         'location' => $item['zone'],
+        'pickup_spot' => item_pickup_spot((int) $item['item_id']),
         'description' => (string) $item['description'],
     ]);
 }
@@ -117,11 +135,18 @@ render_header_member('member', '');
       <?php error_block('quantity-error', 'quantity'); ?>
     </div>
     <div class="field">
-      <label class="field__label" for="location">Pick-up location (required)</label>
-      <select class="field__input" id="location" name="location" required>
+      <label class="field__label" for="location">Area (required)</label>
+      <select class="field__input" id="location" name="location" required aria-describedby="location-help location-error" data-error-required="Choose your area.">
         <?php zone_options('location'); ?>
       </select>
+      <p class="field__help" id="location-help">Neighbors see this area on your item card.</p>
       <?php error_block('location-error', 'location'); ?>
+    </div>
+    <div class="field">
+      <label class="field__label" for="pickup_spot">Pick-up spot (required)</label>
+      <input class="field__input" type="text" id="pickup_spot" name="pickup_spot" required maxlength="120" placeholder="e.g. Near the barangay hall gate" value="<?= old('pickup_spot') ?>" aria-describedby="pickup_spot-help pickup_spot-error" data-error-required="Enter where neighbors can pick it up.">
+      <p class="field__help" id="pickup_spot-help">A landmark, not your full home address. Only a neighbor whose request you accept will see this.</p>
+      <?php error_block('pickup_spot-error', 'pickup_spot'); ?>
     </div>
     <div class="field field--long">
       <label class="field__label" for="description">Description</label>

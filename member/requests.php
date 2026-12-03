@@ -5,12 +5,15 @@ $user = current_user();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $message = decide_item_request((int) ($_POST['request_id'] ?? 0), (string) ($_POST['decision'] ?? ''), (int) $user['user_id']);
+    $decision = (string) ($_POST['decision'] ?? '');
+    $message = $decision === 'cancel'
+        ? cancel_item_request((int) ($_POST['request_id'] ?? 0), (int) $user['user_id'])
+        : decide_item_request((int) ($_POST['request_id'] ?? 0), $decision, (int) $user['user_id']);
     if ($message !== '') {
         set_form_error($message);
         redirect_to('requests.php');
     }
-    redirect_done('requests.php', ($_POST['decision'] ?? '') === 'accept' ? 'accepted' : 'declined');
+    redirect_done('requests.php', $decision === 'accept' ? 'accepted' : ($decision === 'cancel' ? 'cancelled' : 'declined'));
 }
 
 $incoming = db()->prepare(
@@ -25,7 +28,7 @@ $incoming->execute([(int) $user['user_id']]);
 $received = $incoming->fetchAll();
 
 $outgoing = db()->prepare(
-    'SELECT r.*, i.title, i.item_id, u.full_name AS owner_name
+    'SELECT r.*, i.title, i.item_id, i.pickup_spot, u.full_name AS owner_name
      FROM item_requests r
      JOIN items i ON i.item_id = r.item_id
      JOIN users u ON u.user_id = i.owner_id
@@ -46,6 +49,7 @@ render_header_member('member', '');
   </div>
   <div class="alert alert--success" role="status" data-flash="accepted" hidden><?= success_icon() ?><p>Request accepted. The item is now reserved.</p></div>
   <div class="alert alert--success" role="status" data-flash="declined" hidden><?= success_icon() ?><p>Request declined.</p></div>
+  <div class="alert alert--success" role="status" data-flash="cancelled" hidden><?= success_icon() ?><p>Your request is cancelled.</p></div>
   <div class="alert alert--success" role="status" data-flash="handover" hidden><?= success_icon() ?><p>Handover saved.</p></div>
   <div class="alert alert--success" role="status" data-flash="requested" hidden><?= success_icon() ?><p>Your request is sent. Its status is Pending.</p></div>
   <?php render_form_error(); ?>
@@ -92,11 +96,18 @@ render_header_member('member', '');
         <?php endif; ?>
         <?php foreach ($sent as $row): ?>
           <tr>
-            <td class="table__primary"><?= e($row['title']) ?></td>
+            <td class="table__primary"><?= e($row['title']) ?><?php if (in_array($row['status'], ['accepted', 'completed'], true)): ?><br><span class="table__note">Pick-up spot: <?= e((string) $row['pickup_spot']) ?></span><?php endif; ?></td>
             <td><?= e($row['owner_name']) ?></td>
             <td><?= e(format_date($row['created_at'], true)) ?></td>
             <td><?= status_badge((string) $row['status'], '../') ?></td>
-            <td><a class="link" href="item.php?id=<?= (int) $row['item_id'] ?>">View item</a></td>
+            <td>
+              <div class="table__actions">
+                <a class="link" href="item.php?id=<?= (int) $row['item_id'] ?>">View item</a>
+                <?php if ($row['status'] === 'pending'): ?>
+                  <form action="requests.php" method="post"><?= csrf_field() ?><input type="hidden" name="request_id" value="<?= (int) $row['request_id'] ?>"><input type="hidden" name="decision" value="cancel"><button class="link link--danger" type="submit">Cancel request</button></form>
+                <?php endif; ?>
+              </div>
+            </td>
           </tr>
         <?php endforeach; ?>
       </tbody>

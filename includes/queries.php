@@ -18,6 +18,87 @@ function category_by_slug(string $slug): ?array
     return $row ?: null;
 }
 
+function lock_user_row(int $userId): void
+{
+    db()->prepare('SELECT user_id FROM users WHERE user_id = ? FOR UPDATE')->execute([$userId]);
+}
+
+function too_many_recent(string $kind, int $userId): bool
+{
+    $sources = [
+        'items' => ['items', 'owner_id', 10],
+        'item_requests' => ['item_requests', 'requester_id', 10],
+        'donation_offers' => ['donation_offers', 'donor_id', 10],
+        'assistance_requests' => ['assistance_requests', 'requester_id', 5],
+        'disaster_incidents' => ['disaster_incidents', 'reported_by', 5],
+    ];
+    if (!isset($sources[$kind])) {
+        return false;
+    }
+    [$table, $column, $max] = $sources[$kind];
+    $stmt = db()->prepare(
+        "SELECT COUNT(*) FROM {$table} WHERE {$column} = ? AND created_at >= NOW() - INTERVAL 1 HOUR"
+    );
+    $stmt->execute([$userId]);
+    return (int) $stmt->fetchColumn() >= $max;
+}
+
+function rate_limit_message(): string
+{
+    return 'You have sent a lot in the last hour. Please wait a while and try again.';
+}
+
+function open_offer_exists(int $needId, int $donorId): bool
+{
+    $stmt = db()->prepare(
+        "SELECT 1 FROM donation_offers WHERE request_id = ? AND donor_id = ? AND status IN ('pending', 'accepted') LIMIT 1"
+    );
+    $stmt->execute([$needId, $donorId]);
+    return (bool) $stmt->fetchColumn();
+}
+
+function open_offer_need_ids(int $donorId): array
+{
+    $stmt = db()->prepare(
+        "SELECT DISTINCT request_id FROM donation_offers WHERE donor_id = ? AND status IN ('pending', 'accepted')"
+    );
+    $stmt->execute([$donorId]);
+    return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}
+
+function need_card_state(array $need, ?array $viewer, array $offeredIds): string
+{
+    if (!$viewer) {
+        return '';
+    }
+    if ((int) $need['requester_id'] === (int) $viewer['user_id']) {
+        return 'own';
+    }
+    if (in_array((int) $need['request_id'], $offeredIds, true)) {
+        return 'offered';
+    }
+    return '';
+}
+
+function item_request_block_message(int $itemId, int $requesterId): string
+{
+    $stmt = db()->prepare(
+        "SELECT status FROM item_requests WHERE item_id = ? AND requester_id = ? AND status IN ('pending', 'accepted', 'declined')"
+    );
+    $stmt->execute([$itemId, $requesterId]);
+    $statuses = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    if (in_array('pending', $statuses, true)) {
+        return 'You already have a pending request for this item.';
+    }
+    if (in_array('accepted', $statuses, true)) {
+        return 'The owner already accepted your request for this item.';
+    }
+    if (in_array('declined', $statuses, true)) {
+        return 'The owner already declined your request for this item.';
+    }
+    return '';
+}
+
 function item_select_sql(): string
 {
     return 'SELECT i.item_id, i.owner_id, i.title, i.description, i.listing_type, i.quantity, i.zone,
@@ -75,6 +156,25 @@ function fetch_item(int $id): ?array
     $stmt->execute([$id]);
     $row = $stmt->fetch();
     return $row ?: null;
+}
+
+function item_pickup_spot(int $itemId): string
+{
+    $stmt = db()->prepare('SELECT pickup_spot FROM items WHERE item_id = ?');
+    $stmt->execute([$itemId]);
+    return (string) $stmt->fetchColumn();
+}
+
+function can_see_pickup_spot(array $item, int $viewerId): bool
+{
+    if ((int) $item['owner_id'] === $viewerId) {
+        return true;
+    }
+    $stmt = db()->prepare(
+        "SELECT 1 FROM item_requests WHERE item_id = ? AND requester_id = ? AND status IN ('accepted', 'completed') LIMIT 1"
+    );
+    $stmt->execute([(int) $item['item_id'], $viewerId]);
+    return (bool) $stmt->fetchColumn();
 }
 
 function assistance_filters(): array
@@ -162,6 +262,22 @@ function fetch_need(int $id): ?array
     $stmt->execute([$id]);
     $row = $stmt->fetch();
     return $row ?: null;
+}
+
+function fetch_verified_incidents(int $pageNumber = 1, int $perPage = 6): array
+{
+    $perPage = max(1, $perPage);
+    $total = scalar("SELECT COUNT(*) FROM disaster_incidents WHERE status = 'verified'");
+    $page = paginate($total, max(1, $pageNumber), $perPage);
+    $stmt = db()->prepare(
+        "SELECT incident_id, incident_type, zone, incident_date, people_affected, description
+         FROM disaster_incidents
+         WHERE status = 'verified'
+         ORDER BY reviewed_at DESC, incident_date DESC, incident_id DESC
+         LIMIT {$perPage} OFFSET " . (int) $page['offset']
+    );
+    $stmt->execute();
+    return ['rows' => $stmt->fetchAll(), 'page' => $page];
 }
 
 function scalar(string $sql, array $params = []): int
