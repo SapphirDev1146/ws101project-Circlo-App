@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $user = $stmt->fetch();
             $passwordOk = $user && password_verify($password, (string) $user['password_hash']);
             if (!$passwordOk || $user['account_status'] !== 'active') {
-                record_login_failure();
+                record_login_failure($email);
                 $errors['email'] = 'Email or password is wrong.';
             } elseif ($user['email_verified_at'] === null) {
                 $pendingId = (int) $user['user_id'];
@@ -47,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
                 }
                 login_user($user);
+                log_activity((int) $user['user_id'], 'Logged in', 'account', (int) $user['user_id'], ucfirst((string) $user['role']));
                 if ($user['role'] === 'admin') {
                     redirect_to('admin/index.php');
                 }
@@ -91,7 +92,10 @@ render_header_visitor('');
       </div>
       <div class="field">
         <label class="field__label" for="password">Password (required)</label>
-        <input class="field__input" type="password" id="password" name="password" required autocomplete="current-password" aria-describedby="password-error" data-error-required="Enter your password.">
+        <div class="password-field">
+          <input class="field__input" type="password" id="password" name="password" required autocomplete="current-password" aria-describedby="password-error" data-error-required="Enter your password.">
+          <?= password_toggle('', 'password') ?>
+        </div>
         <?php error_block('password-error', 'password'); ?>
       </div>
       <button class="btn btn--primary" type="submit" data-loading-label="Logging in…">Log in</button>
@@ -99,4 +103,4 @@ render_header_visitor('');
     <p class="auth-card__switch">No account yet? <a class="link" href="signup.php">Sign up</a></p>
   </section>
 </div></main>
-<?php render_footer(''); html_end(['js/flash.js', 'js/form-validate.js']); ?>
+<?php render_footer(''); html_end(['js/flash.js', 'js/form-validate.js', 'js/password-toggle.js']); ?>

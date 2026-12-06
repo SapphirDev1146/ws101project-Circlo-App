@@ -12,6 +12,10 @@ ini_set('session.use_only_cookies', '1');
 ini_set('session.use_trans_sid', '0');
 ini_set('session.gc_maxlifetime', '28800');
 
+$circloApp = require CIRCLO_ROOT . '/config/app.php';
+date_default_timezone_set((string) ($circloApp['timezone'] ?? 'Asia/Manila'));
+unset($circloApp);
+
 require_once CIRCLO_ROOT . '/config/database.php';
 require_once CIRCLO_ROOT . '/includes/helpers.php';
 
@@ -37,6 +41,7 @@ set_exception_handler(function (Throwable $error): void {
         ? '../index.php'
         : 'index.php';
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Something went wrong · Circlo</title>';
+    echo '<link rel="icon" type="image/png" href="' . e(str_starts_with($home, '../') ? '../assets/logo/icon.png' : 'assets/logo/icon.png') . '">';
     echo '<link rel="stylesheet" href="' . e(str_starts_with($home, '../') ? '../css/tokens.css' : 'css/tokens.css') . '">';
     echo '<link rel="stylesheet" href="' . e(str_starts_with($home, '../') ? '../css/base.css' : 'css/base.css') . '">';
     echo '<link rel="stylesheet" href="' . e(str_starts_with($home, '../') ? '../css/components.css' : 'css/components.css') . '">';
@@ -50,3 +55,4 @@ set_exception_handler(function (Throwable $error): void {
 
 require_once CIRCLO_ROOT . '/includes/layout.php';
 require_once CIRCLO_ROOT . '/includes/queries.php';
+require_once CIRCLO_ROOT . '/includes/activity.php';

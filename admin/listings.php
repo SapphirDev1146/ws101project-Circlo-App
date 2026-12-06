@@ -78,10 +78,10 @@ begin_admin('listings');
     <td><span class="person"><span class="person__avatar" aria-hidden="true"><?= e(initials((string) $item['owner_name'])) ?></span><span data-filter-text><?= e($item['owner_name']) ?></span></span></td>
     <td><?= e($item['category_name']) ?></td>
     <td><span class="icon-text"><?= icon_svg('../', listing_icon((string) $item['listing_type']), 'icon icon--sm') ?><?= e(listing_phrase((string) $item['listing_type'])) ?></span></td>
-    <td><?= e(format_date($item['created_at'], true)) ?></td>
+    <td><?= time_tag((string) $item['created_at']) ?></td>
     <td><?= status_badge((string) $item['listing_status'], '../') ?></td>
     <td><div class="table__actions">
-      <a class="link" href="../member/item.php?id=<?= (int) $item['item_id'] ?>"><?= icon_svg('../', 'eye') ?>View</a>
+      <a class="link" href="../item.php?id=<?= (int) $item['item_id'] ?>"><?= icon_svg('../', 'eye') ?>View</a>
       <form action="listings.php" method="post"><?= csrf_field() ?>
         <input type="hidden" name="id" value="<?= (int) $item['item_id'] ?>">
         <input type="hidden" name="action" value="<?= $item['listing_status'] === 'hidden' ? 'show' : 'hide' ?>">

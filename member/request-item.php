@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
-require_login();
+require_member();
 $user = current_user();
 $today = date('Y-m-d');
 $id = (int) ($_GET['id'] ?? $_POST['item_id'] ?? 0);
@@ -70,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $notice === '') {
                 $pickup !== '' ? $pickup : null,
             ]);
             $requestId = (int) $pdo->lastInsertId();
+            record_request_event($requestId, 'pending', $uid);
             $pdo->commit();
             log_activity($uid, 'Requested an item', 'requests', $requestId, $item['title']);
             redirect_done('requests.php', 'requested');

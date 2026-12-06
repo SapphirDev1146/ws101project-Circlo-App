@@ -2943,3 +2943,416 @@ a.pagination__link:hover {
     scroll-behavior: auto;
   }
 }
+
+/* ==========================================================================
+   Password field with a show/hide button (DESIGN.md 7.12, V5 / V6)
+   ========================================================================== */
+.password-field {
+  position: relative;
+}
+
+.password-field .field__input {
+  padding-right: var(--space-12);
+}
+
+/* Edge draws its own eye; one is enough. */
+.password-field .field__input::-ms-reveal {
+  display: none;
+}
+
+.password-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.password-field__toggle:hover {
+  color: var(--color-text);
+  background-color: var(--color-neutral-soft);
+}
+
+.password-field__toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.password-field__toggle[aria-pressed="true"] {
+  color: var(--color-primary);
+}
+
+.field__help--warning {
+  color: var(--color-danger);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Small icons inside a line of text */
+.field__help .icon--sm,
+.info-panel__note .icon--sm,
+.link .icon--sm,
+.table__note .icon--sm,
+p > .icon--sm {
+  display: inline-block;
+  vertical-align: -3px;
+}
+
+/* ==========================================================================
+   Timeline (DESIGN.md 7.12): what happened, oldest first.
+   A 2 px Border line joins 12 px dots; the latest dot is filled.
+   ========================================================================== */
+.timeline {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline__event {
+  position: relative;
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  gap: var(--space-3);
+}
+
+/* The line between dots */
+.timeline__event:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: calc(-1 * var(--space-4) + 4px);
+  left: 5px;
+  width: 2px;
+  background-color: var(--color-border);
+}
+
+.timeline__dot {
+  width: 12px;
+  height: 12px;
+  margin-top: 5px;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  background-color: var(--color-surface);
+}
+
+.timeline__event--muted .timeline__dot { border-color: var(--color-text-muted); }
+.timeline__event--needs .timeline__dot { border-color: var(--color-needs); }
+.timeline__event--danger .timeline__dot { border-color: var(--color-danger); }
+
+.timeline__event--latest .timeline__dot { background-color: var(--color-primary); }
+.timeline__event--latest.timeline__event--muted .timeline__dot { background-color: var(--color-text-muted); }
+.timeline__event--latest.timeline__event--needs .timeline__dot { background-color: var(--color-needs); }
+.timeline__event--latest.timeline__event--danger .timeline__dot { background-color: var(--color-danger); }
+
+.timeline__body > p {
+  margin: 0;
+}
+
+.timeline__label {
+  font-weight: var(--font-weight-bold);
+}
+
+.timeline__detail,
+.timeline__time {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.timeline--compact {
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.timeline--compact .timeline__event:not(:last-child)::before {
+  bottom: calc(-1 * var(--space-2) + 4px);
+}
+
+.time-exact {
+  color: var(--color-text-muted);
+}
+
+/* "History (3)" fold-out in table cells */
+.history-toggle {
+  margin-top: var(--space-1);
+}
+
+.history-toggle > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: var(--text-small);
+  cursor: pointer;
+  list-style: none;
+}
+
+.history-toggle > summary::-webkit-details-marker {
+  display: none;
+}
+
+.history-toggle > summary::after {
+  content: "▾";
+  margin-left: var(--space-1);
+}
+
+.history-toggle[open] > summary::after {
+  content: "▴";
+}
+
+.history-toggle .timeline {
+  min-width: 200px;
+}
+
+/* Item timeline panel under the photo on item details */
+.item-timeline {
+  align-self: start;
+}
+
+/* Status badge plus a second badge (e.g. "Verified item") side by side */
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Stacked radio choices with a muted explanation under each label */
+.field__choices--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.choice--described {
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.choice--described input {
+  margin-top: 2px;
+}
+
+.choice--described:hover {
+  background-color: var(--color-surface-soft);
+}
+
+.choice--described:has(input:checked) {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-soft);
+}
+
+.choice--described > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choice__hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+/* "Why …?" explanation box above a form (info alert at form width) */
+.why-panel {
+  max-width: var(--form-max);
+}
+
+.why-panel .alert__icon {
+  color: var(--color-primary);
+}
+
+.why-panel--needs {
+  border-left: 4px solid var(--color-needs);
+}
+
+.why-panel--needs .alert__icon {
+  color: var(--color-needs);
+}
+
+/* ==========================================================================
+   Admin review panels (A9 and the new review pages): member history and
+   criteria checklist. Two columns on wide screens, one below 1024 px.
+   ========================================================================== */
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin-bottom: var(--space-8);
+  align-items: start;
+}
+
+@media (max-width: 1023px) {
+  .review-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.review-panel__subhead {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-body);
+}
+
+.checklist {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist__item {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: var(--space-2);
+  align-items: start;
+}
+
+.checklist__item p {
+  margin: 0;
+}
+
+.checklist__icon {
+  margin-top: 2px;
+}
+
+.checklist__item--pass .checklist__icon { color: var(--color-primary); }
+.checklist__item--warn .checklist__icon { color: var(--color-needs); }
+.checklist__item--info .checklist__icon { color: var(--color-text-muted); }
+
+.checklist__label {
+  font-weight: var(--font-weight-bold);
+}
+
+.checklist__detail {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.need-card__time {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+/* Activity log (A10): flags panel, date filters and flagged rows */
+.log-flags {
+  margin-bottom: var(--space-6);
+}
+
+.toolbar__filter--date {
+  flex: 0 1 170px;
+}
+
+.table__row--flag td:first-child {
+  box-shadow: inset 4px 0 0 var(--color-needs);
+}
+
+.table__row--flag .icon--sm {
+  color: var(--color-needs);
+  vertical-align: -3px;
+}
+
+/* ==========================================================================
+   Get help panel (V4 / M11): the one place to report an incident or ask
+   for help, above the needs list. Amber top edge, two action rows.
+   ========================================================================== */
+.help-panel {
+  display: grid;
+  gap: var(--space-5);
+  margin-bottom: var(--space-8);
+}
+
+.help-panel__head > * {
+  margin: 0;
+}
+
+.help-panel__head h2 {
+  margin-block: var(--space-1) var(--space-2);
+}
+
+.help-panel__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.help-panel__actions .action-list__link {
+  height: 100%;
+}
+
+@media (max-width: 767px) {
+  .help-panel__actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+.help-panel__emergency {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-needs-soft);
+  font-size: var(--text-small);
+}
+
+.help-panel__emergency .icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-needs);
+}
+
+.review-related {
+  margin-bottom: var(--space-8);
+}
+
+/* Donation photo thumbnail in admin tables */
+.table__thumb {
+  display: block;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: var(--border);
+}
+
+.review-detail {
+  margin-bottom: var(--space-8);
+}
+
+.detail-photo__empty {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  margin: 0;
+  padding: var(--space-6);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* A heading used as an alert title keeps the alert's text size */
+h2.alert__title,
+h3.alert__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}

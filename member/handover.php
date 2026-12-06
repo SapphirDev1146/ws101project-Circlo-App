@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
-require_login();
+require_member();
 $user = current_user();
 $requestId = (int) ($_GET['request'] ?? $_POST['request_id'] ?? 0);
 
@@ -54,6 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'INSERT INTO handovers (request_id, handover_date, outcome, return_date, place, notes) VALUES (?, ?, ?, ?, ?, ?)'
             )->execute([$requestId, $date, $outcome, $outcome === 'lent' ? $return : null, $place !== '' ? $place : null, $notes !== '' ? $notes : null]);
             $pdo->prepare("UPDATE item_requests SET status = 'completed' WHERE request_id = ?")->execute([$requestId]);
+            record_request_event($requestId, 'completed', (int) $user['user_id'], $outcome === 'lent' ? 'Lent' : 'Given');
             $pdo->prepare('UPDATE items SET listing_status = ? WHERE item_id = ? AND owner_id = ?')
                 ->execute([$outcome, (int) $request['item_id'], (int) $user['user_id']]);
             $pdo->commit();

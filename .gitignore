@@ -9,3 +9,7 @@ uploads/incidents/*
 
 .claude/settings.local.json
 config/database.local.php
+config/mail.local.php
+uploads/donations/*
+!uploads/donations/.gitkeep
+config/database.server.php

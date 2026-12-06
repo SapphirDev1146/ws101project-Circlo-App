@@ -91,7 +91,7 @@ begin_admin('users');
     <td class="table__primary" data-filter-text><?= e($row['full_name']) ?></td>
     <td data-filter-text><?= e($row['email']) ?></td>
     <td><?= e(ucfirst((string) $row['role'])) ?></td>
-    <td><?= e(format_date($row['created_at'], true)) ?></td>
+    <td><?= time_tag((string) $row['created_at']) ?></td>
     <td><?= status_badge((string) $row['account_status'], '../') ?></td>
     <td>
       <?php if ($row['account_status'] === 'active'): ?>

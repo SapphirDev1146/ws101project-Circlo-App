@@ -13,7 +13,8 @@ $base = '';
 $ownerFirst = first_name((string) $item['owner_name']);
 $next = 'member/request-item.php?id=' . (int) $item['item_id'];
 $requestHref = $viewer ? 'member/request-item.php?id=' . (int) $item['item_id'] : 'login.php?next=' . rawurlencode($next);
-$canRequest = $item['listing_status'] === 'available' && (!$viewer || (int) $item['owner_id'] !== (int) $viewer['user_id']);
+$isAdmin = $viewer && $viewer['role'] === 'admin';
+$canRequest = !$isAdmin && $item['listing_status'] === 'available' && (!$viewer || (int) $item['owner_id'] !== (int) $viewer['user_id']);
 
 html_head($item['title'] . ' · Circlo', 'An item a neighbor is sharing on Circlo.', '');
 render_public_header('browse');
@@ -31,11 +32,17 @@ render_public_header('browse');
         <p class="eyebrow">Everyday sharing</p>
         <h1 id="item-title"><?= e($item['title']) ?></h1>
       </div>
-      <?= status_badge((string) $item['listing_status'], $base) ?>
+      <div class="badge-row">
+        <?= status_badge((string) $item['listing_status'], $base) ?>
+        <?php if (!empty($item['verified_at'])): ?><?= status_badge('item_verified', $base) ?><?php endif; ?>
+      </div>
       <p><?= e(listing_phrase((string) $item['listing_type'])) ?> · <?= e(zone_label((string) $item['zone'])) ?> · Qty <?= (int) $item['quantity'] ?></p>
       <p class="lead"><?= e((string) $item['description']) ?></p>
-      <p class="info-panel__note">Posted by <?= e($ownerFirst) ?> · <?= e(format_date($item['created_at'], true)) ?></p>
-      <?php if ($canRequest): ?>
+      <p class="info-panel__note"><?= icon_svg($base, 'clock', 'icon icon--sm') ?> Posted by <?= e($ownerFirst) ?> · <?= time_tag((string) $item['created_at'], true) ?></p>
+      <?php if ($isAdmin): ?>
+        <a class="btn btn--secondary" href="admin/listings.php">Manage in Listings</a>
+        <p class="info-panel__note">Admins can't request items. This is what members see.</p>
+      <?php elseif ($canRequest): ?>
         <a class="btn btn--primary" href="<?= e($requestHref) ?>"><?= icon_svg($base, 'hand-heart') ?>Request this item</a>
         <?php if (!$viewer): ?><p class="info-panel__note">You'll be asked to log in first.</p><?php endif; ?>
       <?php elseif ($viewer && (int) $item['owner_id'] === (int) $viewer['user_id']): ?>
@@ -44,6 +51,16 @@ render_public_header('browse');
         <a class="btn btn--primary" aria-disabled="true"><?= icon_svg($base, 'hand-heart') ?>Request this item</a>
         <p class="info-panel__note">This item is already <?= e(strtolower(str_replace('_', ' ', (string) $item['listing_status']))) ?>.</p>
       <?php endif; ?>
+      <?php if (!empty($item['verified_at'])): ?>
+        <p class="info-panel__note"><?= icon_svg($base, 'shield-check', 'icon icon--sm') ?> A Circlo admin checked this item and its owner.</p>
+      <?php endif; ?>
+    </section>
+    <section class="panel item-timeline" aria-labelledby="timeline-title">
+      <div class="page-head">
+        <h2 id="timeline-title">Item timeline</h2>
+        <p class="lead">When this item was posted and what has happened since.</p>
+      </div>
+      <?php render_timeline(item_timeline($item, false), 'Item timeline'); ?>
     </section>
   </div>
 </div></main>

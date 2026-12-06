@@ -1,10 +1,10 @@
 <?php
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
-require_login();
+require_member();
 $user = current_user();
 $needId = (int) ($_GET['need'] ?? $_POST['need_id'] ?? 0);
 $need = $needId > 0 ? fetch_need($needId) : null;
-if (!$need || $need['status'] === 'resolved') {
+if (!$need || in_array($need['status'], ['resolved', 'declined'], true)) {
     show_not_found('../', 'Need not found', 'That request is not open.', 'disaster-help.php', 'Back to Disaster help');
 }
 $uid = (int) $user['user_id'];
@@ -41,8 +41,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $blocked === '') {
     }
     if (!valid_date($ready)) {
         $errors['ready_date'] = 'Enter the day it will be ready.';
+    } elseif ($ready < date('Y-m-d')) {
+        $errors['ready_date'] = 'The ready date cannot be in the past.';
+    }
+    // A photo is required: it shows the offer is real and lets the admin check it.
+    $photo = upload_photo($_FILES['photo'] ?? [], 'donations');
+    if (upload_error() !== '') {
+        $errors['photo'] = upload_error();
+    } elseif ($photo === null) {
+        $errors['photo'] = 'Add a photo of what you are offering.';
     }
     if ($errors) {
+        discard_upload($photo);
         set_errors($errors);
     } else {
         $pdo = db();
@@ -50,8 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $blocked === '') {
         lock_user_row($uid);
         $status = $pdo->prepare('SELECT status FROM assistance_requests WHERE request_id = ? FOR UPDATE');
         $status->execute([$needId]);
-        if ($status->fetchColumn() === 'resolved') {
-            $errors['offer'] = 'This need is already resolved.';
+        if (in_array($status->fetchColumn(), ['resolved', 'declined'], true)) {
+            $errors['offer'] = 'This need is closed, so it no longer takes offers.';
         } elseif (open_offer_exists($needId, $uid)) {
             $errors['offer'] = 'You already offered help for this need.';
         } elseif (too_many_recent('donation_offers', $uid)) {
@@ -59,13 +69,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $blocked === '') {
         }
         if ($errors) {
             $pdo->rollBack();
+            discard_upload($photo);
             set_errors($errors);
         } else {
             $stmt = $pdo->prepare(
-                'INSERT INTO donation_offers (request_id, donor_id, offer, quantity, delivery, ready_date, note)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO donation_offers (request_id, donor_id, offer, quantity, delivery, ready_date, note, photo_path)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
             );
-            $stmt->execute([$needId, $uid, $offer, $quantity, $delivery, $ready, $note !== '' ? $note : null]);
+            $stmt->execute([$needId, $uid, $offer, $quantity, $delivery, $ready, $note !== '' ? $note : null, $photo]);
             $offerId = (int) $pdo->lastInsertId();
             $pdo->commit();
             log_activity($uid, 'Offered a donation', 'donations', $offerId, $quantity . ' ' . $offer);
@@ -103,7 +114,7 @@ render_header_member('member', 'disaster');
     <a class="btn btn--secondary" href="disaster-help.php">Back to Disaster help</a>
   </section>
   <?php else: ?>
-  <form class="form" action="offer-donation.php?need=<?= (int) $need['request_id'] ?>" method="post" data-validate>
+  <form class="form" action="offer-donation.php?need=<?= (int) $need['request_id'] ?>" method="post" enctype="multipart/form-data" data-validate>
     <?= csrf_field() ?>
     <input type="hidden" name="need_id" value="<?= (int) $need['request_id'] ?>">
     <div class="field">
@@ -116,6 +127,14 @@ render_header_member('member', 'disaster');
       <input class="field__input" type="number" id="quantity" name="quantity" required min="1" max="999" value="<?= old('quantity') ?>" data-error-range="Enter a number from 1 to 999.">
       <?php error_block('quantity-error', 'quantity'); ?>
     </div>
+    <div class="field">
+      <label class="field__label" for="photo">Photo of the item (required)</label>
+      <input class="field__input" type="file" id="photo" name="photo" required accept="image/jpeg,image/png" aria-describedby="photo-help photo-error" data-error-required="Add a photo of what you are offering.">
+      <p class="field__help" id="photo-help">
+        <?= icon_svg('../', 'camera', 'icon icon--sm') ?> A JPG or PNG photo, up to 5 MB. It shows the family and the admin that your offer is real and in good condition, and helps the admin approve it faster.
+      </p>
+      <?php error_block('photo-error', 'photo'); ?>
+    </div>
     <fieldset class="field field--group">
       <legend class="field__legend">How it gets there (required)</legend>
       <div class="field__choices">
@@ -126,7 +145,7 @@ render_header_member('member', 'disaster');
     </fieldset>
     <div class="field">
       <label class="field__label" for="ready-date">Ready date (required)</label>
-      <input class="field__input" type="date" id="ready-date" name="ready_date" required value="<?= old('ready_date') ?>">
+      <input class="field__input" type="date" id="ready-date" name="ready_date" required min="<?= e(date('Y-m-d')) ?>" value="<?= old('ready_date') ?>">
       <?php error_block('ready-date-error', 'ready_date'); ?>
     </div>
     <div class="field field--long">

@@ -1,0 +1,11 @@
+.git
+.claude
+_prototypes
+logs/*
+!logs/.htaccess
+uploads/items/*
+uploads/incidents/*
+uploads/donations/*
+config/database.local.php
+config/database.server.php
+config/mail.local.php
