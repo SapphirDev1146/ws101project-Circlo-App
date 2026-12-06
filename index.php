@@ -41,9 +41,9 @@ try {
           </div>
           <!-- Sample numbers (DESIGN.md 12.4 #4) -->
           <ul class="hero__stats" aria-label="Circlo so far">
-            <li class="hero__stat"><span class="hero__stat-number"><?= e((string) $sharedCount) ?></span>items shared</li>
-            <li class="hero__stat"><span class="hero__stat-number"><?= e((string) $neighborCount) ?></span>neighbors</li>
-            <li class="hero__stat"><span class="hero__stat-number"><?= e((string) $openNeedCount) ?></span>open needs</li>
+            <li class="hero__stat"><span class="hero__stat-number"><?= e((string) $sharedCount) ?></span>Items shared</li>
+            <li class="hero__stat"><span class="hero__stat-number"><?= e((string) $neighborCount) ?></span>Neighbors</li>
+            <li class="hero__stat"><span class="hero__stat-number"><?= e((string) $openNeedCount) ?></span>Open needs</li>
           </ul>
         </div>
 
@@ -121,7 +121,7 @@ try {
               $offer = $viewer
                 ? 'member/offer-donation.php?need=' . (int) $need['request_id']
                 : 'login.php?next=' . rawurlencode('member/offer-donation.php?need=' . (int) $need['request_id']);
-              render_need_card($need, '', $offer, true, need_card_state($need, $viewer, $offeredIds), 'member/donations-reports.php');
+              render_need_card($need, '', $offer, !$viewer || $viewer['role'] !== 'admin', need_card_state($need, $viewer, $offeredIds), 'member/donations-reports.php');
             ?>
           <?php endforeach; ?>
         </ul>

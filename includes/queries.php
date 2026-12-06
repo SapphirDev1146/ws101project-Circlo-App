@@ -102,7 +102,7 @@ function item_request_block_message(int $itemId, int $requesterId): string
 function item_select_sql(): string
 {
     return 'SELECT i.item_id, i.owner_id, i.title, i.description, i.listing_type, i.quantity, i.zone,
-                   i.image_path, i.listing_status, i.hidden_reason, i.created_at,
+                   i.image_path, i.listing_status, i.hidden_reason, i.verified_at, i.created_at,
                    c.category_name, c.slug, c.icon, u.full_name AS owner_name
             FROM items i
             JOIN categories c ON c.category_id = i.category_id
@@ -183,7 +183,7 @@ function assistance_filters(): array
     $type = one_of($_GET['type'] ?? '', array_keys(incident_types()));
     $urgency = one_of($_GET['urgency'] ?? '', ['high', 'medium', 'low']);
     $location = one_of($_GET['location'] ?? '', array_keys(zones()));
-    $status = one_of($_GET['status'] ?? '', ['pending', 'in_progress', 'resolved', 'in-progress']);
+    $status = one_of($_GET['status'] ?? '', ['pending', 'in_progress', 'resolved', 'declined', 'in-progress']);
     if ($status === 'in-progress') {
         $status = 'in_progress';
     }
@@ -196,7 +196,8 @@ function assistance_where(array $filters, bool $openOnly): array
     $where = [];
     $params = [];
     if ($openOnly) {
-        $where[] = "a.status <> 'resolved'";
+        // Declined requests never show to members; resolved ones are done.
+        $where[] = "a.status IN ('pending', 'in_progress')";
     }
     if ($filters['q'] !== '') {
         $where[] = '(a.need LIKE ? OR a.quantity_text LIKE ? OR a.details LIKE ? OR u.full_name LIKE ?)';

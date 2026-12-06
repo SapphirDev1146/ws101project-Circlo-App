@@ -3,7 +3,8 @@ USE circlo_db;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS activity_logs, donation_offers, assistance_requests, disaster_incidents,
-  handovers, item_requests, items, categories, email_verifications, users;
+  item_verifications, item_request_events, handovers, item_requests, items, categories,
+  email_verifications, users;
 SET FOREIGN_KEY_CHECKS = 1;
 
 CREATE TABLE users (
@@ -54,6 +55,7 @@ CREATE TABLE items (
   image_path     VARCHAR(255) NULL,
   listing_status ENUM('available','reserved','given','lent','hidden') NOT NULL DEFAULT 'available',
   hidden_reason  ENUM('removed_by_owner','hidden_by_admin') NULL,
+  verified_at    DATETIME NULL,
   created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_items_owner    FOREIGN KEY (owner_id)    REFERENCES users(user_id),
@@ -90,6 +92,36 @@ CREATE TABLE handovers (
   CONSTRAINT fk_handover_request FOREIGN KEY (request_id) REFERENCES item_requests(request_id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE item_request_events (
+  event_id    BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  request_id  BIGINT UNSIGNED NOT NULL,
+  status      ENUM('pending','accepted','declined','completed','cancelled') NOT NULL,
+  actor_id    BIGINT UNSIGNED NULL,
+  note        VARCHAR(160) NULL,
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_reqevent_request FOREIGN KEY (request_id) REFERENCES item_requests(request_id) ON DELETE CASCADE,
+  CONSTRAINT fk_reqevent_actor   FOREIGN KEY (actor_id)   REFERENCES users(user_id) ON DELETE SET NULL,
+  INDEX idx_reqevent_request (request_id, created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE item_verifications (
+  verification_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  item_id         BIGINT UNSIGNED NOT NULL,
+  requested_by    BIGINT UNSIGNED NOT NULL,
+  reason          ENUM('authenticity','condition','safety','ownership') NOT NULL,
+  details         VARCHAR(500) NOT NULL,
+  status          ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  review_note     VARCHAR(300) NULL,
+  reviewed_by     BIGINT UNSIGNED NULL,
+  reviewed_at     DATETIME NULL,
+  created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_itemver_item      FOREIGN KEY (item_id)      REFERENCES items(item_id),
+  CONSTRAINT fk_itemver_requester FOREIGN KEY (requested_by) REFERENCES users(user_id),
+  CONSTRAINT fk_itemver_reviewer  FOREIGN KEY (reviewed_by)  REFERENCES users(user_id) ON DELETE SET NULL,
+  INDEX idx_itemver_status (status, created_at),
+  INDEX idx_itemver_item (item_id)
+) ENGINE=InnoDB;
+
 CREATE TABLE disaster_incidents (
   incident_id     BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   reported_by     BIGINT UNSIGNED NOT NULL,
@@ -122,11 +154,15 @@ CREATE TABLE assistance_requests (
   zone            VARCHAR(20)  NOT NULL,
   urgency         ENUM('high','medium','low') NOT NULL,
   details         VARCHAR(500) NULL,
-  status          ENUM('pending','in_progress','resolved') NOT NULL DEFAULT 'pending',
+  status          ENUM('pending','in_progress','resolved','declined') NOT NULL DEFAULT 'pending',
+  review_note     VARCHAR(300) NULL,
+  reviewed_by     BIGINT UNSIGNED NULL,
+  reviewed_at     DATETIME NULL,
   created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_assist_requester FOREIGN KEY (requester_id) REFERENCES users(user_id),
   CONSTRAINT fk_assist_incident  FOREIGN KEY (incident_id)  REFERENCES disaster_incidents(incident_id) ON DELETE SET NULL,
+  CONSTRAINT fk_assist_reviewer  FOREIGN KEY (reviewed_by)  REFERENCES users(user_id) ON DELETE SET NULL,
   INDEX idx_assist_order (status, urgency, created_at)
 ) ENGINE=InnoDB;
 
@@ -139,11 +175,16 @@ CREATE TABLE donation_offers (
   delivery    ENUM('drop-off','pick-up') NOT NULL,
   ready_date  DATE NOT NULL,
   note        VARCHAR(300) NULL,
-  status      ENUM('pending','accepted','delivered') NOT NULL DEFAULT 'pending',
+  photo_path  VARCHAR(255) NULL,
+  status      ENUM('pending','accepted','delivered','declined') NOT NULL DEFAULT 'pending',
+  review_note VARCHAR(300) NULL,
+  reviewed_by BIGINT UNSIGNED NULL,
+  reviewed_at DATETIME NULL,
   created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_offer_request FOREIGN KEY (request_id) REFERENCES assistance_requests(request_id),
   CONSTRAINT fk_offer_donor   FOREIGN KEY (donor_id)   REFERENCES users(user_id),
+  CONSTRAINT fk_offer_reviewer FOREIGN KEY (reviewed_by) REFERENCES users(user_id) ON DELETE SET NULL,
   INDEX idx_offer_status (status)
 ) ENGINE=InnoDB;
 
@@ -151,14 +192,15 @@ CREATE TABLE activity_logs (
   activity_log_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   actor_id    BIGINT UNSIGNED NULL,
   action      VARCHAR(100) NOT NULL,
-  entity_type ENUM('items','requests','incidents','donations','admin') NOT NULL,
+  entity_type ENUM('items','requests','incidents','donations','admin','account','verifications') NOT NULL,
   entity_id   BIGINT UNSIGNED NULL,
   details     VARCHAR(500) NULL,
   ip_address  VARCHAR(45)  NULL,
   created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_log_actor FOREIGN KEY (actor_id) REFERENCES users(user_id) ON DELETE SET NULL,
   INDEX idx_log_created (created_at),
-  INDEX idx_log_entity (entity_type, entity_id)
+  INDEX idx_log_entity (entity_type, entity_id),
+  INDEX idx_log_actor (actor_id, created_at)
 ) ENGINE=InnoDB;
 
 INSERT INTO categories (category_id, category_name, slug, icon) VALUES

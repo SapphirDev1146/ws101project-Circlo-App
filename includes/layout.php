@@ -7,6 +7,8 @@ function html_head(string $title, string $description, string $base): void
     echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
     echo '<title>' . e($title) . '</title>';
     echo '<meta name="description" content="' . e($description) . '">';
+    echo '<link rel="icon" type="image/png" href="' . e($base) . 'assets/logo/icon.png">';
+    echo '<link rel="apple-touch-icon" href="' . e($base) . 'assets/logo/icon.png">';
     echo '<link rel="preconnect" href="https://fonts.googleapis.com">';
     echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
     echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600&display=swap">';
@@ -80,24 +82,19 @@ function render_header_member(string $area, string $active): void
 function render_header_admin(string $area, string $active): void
 {
     $root = $area === 'root' ? '' : '../';
-    $memberRoot = $area === 'admin' ? '../member/' : ($area === 'member' ? '' : 'member/');
-    $adminHome = $area === 'admin' ? 'index.php' : ($area === 'member' ? '../admin/index.php' : 'admin/index.php');
-    $home = $memberRoot . 'home.php';
-    $browse = $memberRoot . 'browse.php';
-    $disaster = $memberRoot . 'disaster-help.php';
-    $post = $memberRoot . 'post-item.php';
-    $activity = $memberRoot . 'my-items.php';
+    // Admins stay in the admin area: Home is the overview, and Browse items and
+    // Disaster help open the public read-only pages. Admins don't post or request.
+    $adminHome = $root . 'admin/index.php';
+    $browse = $root . 'browse.php';
+    $disaster = $root . 'disaster-help.php';
     $logout = $root . 'logout.php';
     echo '<header class="site-header">';
     echo '<a class="logo" href="' . e($adminHome) . '"><span class="logo__mark"><img src="' . e($root) . 'assets/logo/logo.png" alt="" width="30" height="30"></span><span class="logo__text">Circlo</span></a>';
     echo '<nav class="site-nav" aria-label="Main">';
-    echo nav_link($home, 'Home', $active === 'home');
+    echo nav_link($adminHome, 'Home', $area === 'admin');
     echo nav_link($browse, 'Browse items', $active === 'browse');
     echo nav_link($disaster, 'Disaster help', $active === 'disaster');
-    echo nav_link($adminHome, 'Admin', $area === 'admin');
     echo '</nav><div class="account-nav">';
-    echo '<a class="btn btn--primary" href="' . e($post) . '">Post item</a>';
-    echo '<a class="site-nav__link" href="' . e($activity) . '">My activity</a>';
     echo '<form class="account-nav__logout" action="' . e($logout) . '" method="post">' . csrf_field();
     echo '<button class="site-nav__link site-nav__link--strong site-nav__logout" type="submit">Log out</button></form>';
     echo '</div></header>';
@@ -146,6 +143,7 @@ function render_admin_sidebar(string $active): void
         'users' => ['users.php', 'Users', '<circle cx="10" cy="7" r="3.5"/><path d="M3.5 17a6.5 6.5 0 0 1 13 0"/>'],
         'categories' => ['categories.php', 'Categories', '<path d="M3 3h7l7 7-7 7-7-7V3z"/><circle cx="7" cy="7" r="1"/>'],
         'listings' => ['listings.php', 'Item listings', '<path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5v-7z"/><path d="M3 6.5 10 10l7-3.5M10 10v7"/>'],
+        'verifications' => ['verifications.php', 'Item verifications', '<path d="M10 2.5 3.5 5v4.5c0 4 2.8 7 6.5 8 3.7-1 6.5-4 6.5-8V5L10 2.5z"/><path d="m7.25 10 2 2 3.5-3.5"/>'],
         'incidents' => ['incidents.php', 'Incidents', '<path d="M10 3 2.5 16.5h15L10 3z"/><path d="M10 8.5v3.5M10 14.25v.01"/>'],
         'assistance' => ['assistance.php', 'Assistance requests', '<path d="M10 16.5S3 12.4 3 7.75A3.75 3.75 0 0 1 10 5.9a3.75 3.75 0 0 1 7 1.85c0 4.65-7 8.75-7 8.75z"/>'],
         'donations' => ['donations.php', 'Donation offers', '<rect x="3" y="8" width="14" height="9" rx="1"/><path d="M2.5 5.5h15V8h-15zM10 5.5V17"/><path d="M10 5.5C8.5 2.5 5.5 3 6.5 5.5M10 5.5c1.5-3 4.5-2.5 3.5 0"/>'],
@@ -264,7 +262,7 @@ function render_item_card(array $item, string $base, string $href): void
     echo '<ul class="item-card__meta">';
     echo '<li>' . icon_svg($base, 'map-pin', 'icon icon--sm') . e(zone_label((string) $item['zone'])) . '</li>';
     echo '<li>' . icon_svg($base, listing_icon((string) $item['listing_type']), 'icon icon--sm') . e(listing_phrase((string) $item['listing_type'])) . '</li>';
-    echo '<li>' . icon_svg($base, 'calendar', 'icon icon--sm') . '<time datetime="' . e(iso_date($item['created_at'])) . '">' . e(format_date($item['created_at'])) . '</time></li>';
+    echo '<li>' . icon_svg($base, 'clock', 'icon icon--sm') . '<span class="visually-hidden">Posted </span>' . time_tag((string) $item['created_at']) . '</li>';
     echo '</ul><div class="item-card__foot">' . status_badge((string) $item['listing_status'], $base);
     echo '<span class="item-card__cta">View item' . icon_svg($base, 'arrow-right') . '</span></div></div></a></li>';
 }
@@ -290,6 +288,7 @@ function render_need_card(array $need, string $base, string $href, bool $withBut
     echo status_badge((string) $need['urgency'], $base);
     echo '<h3 id="' . e($id) . '">' . e($need['need']) . '</h3>';
     echo '<p class="need-card__details">' . e(need_summary($need)) . '</p>';
+    echo '<p class="need-card__time">' . icon_svg($base, 'clock', 'icon icon--sm') . ' Asked ' . time_tag((string) $need['created_at'], false, true) . '</p>';
     if ($withButton && $state === 'own') {
         echo '<a class="btn btn--secondary" href="' . e($activityHref) . '" aria-describedby="' . e($id) . '">' . icon_svg($base, 'hand-heart') . 'Your request</a>';
     } elseif ($withButton && $state === 'offered') {
@@ -298,4 +297,113 @@ function render_need_card(array $need, string $base, string $href, bool $withBut
         echo '<a class="btn btn--amber" href="' . e($href) . '" aria-describedby="' . e($id) . '">Offer help</a>';
     }
     echo '</article></li>';
+}
+
+/** The eye button that sits inside a .password-field (js/password-toggle.js). */
+function password_toggle(string $base, string $inputId): string
+{
+    return '<button class="password-field__toggle" type="button" data-password-toggle aria-controls="' . e($inputId)
+        . '" aria-pressed="false" aria-label="Show password" title="Show password">'
+        . icon_svg($base, 'eye') . '</button>';
+}
+
+/**
+ * A vertical list of events, oldest first (DESIGN.md 7.12 Timeline).
+ * Each event: label, detail, at (date-time), tone ('primary' | 'muted' | 'needs' | 'danger').
+ */
+function render_timeline(array $events, string $label, bool $compact = false): void
+{
+    if (!$events) {
+        echo '<p class="table__note">Nothing has happened yet.</p>';
+        return;
+    }
+    echo '<ol class="timeline' . ($compact ? ' timeline--compact' : '') . '" aria-label="' . e($label) . '">';
+    $last = count($events) - 1;
+    foreach (array_values($events) as $i => $event) {
+        $tone = (string) ($event['tone'] ?? 'primary');
+        $class = 'timeline__event timeline__event--' . $tone . ($i === $last ? ' timeline__event--latest' : '');
+        echo '<li class="' . e($class) . '">';
+        echo '<span class="timeline__dot" aria-hidden="true"></span>';
+        echo '<div class="timeline__body">';
+        echo '<p class="timeline__label">' . e((string) $event['label']) . '</p>';
+        if (($event['detail'] ?? '') !== '') {
+            echo '<p class="timeline__detail">' . e((string) $event['detail']) . '</p>';
+        }
+        echo '<p class="timeline__time">' . time_tag((string) $event['at'], !$compact) . '</p>';
+        echo '</div></li>';
+    }
+    echo '</ol>';
+}
+
+/** A request's status history folded into a table cell. */
+function render_request_history(array $events): void
+{
+    if (!$events) {
+        return;
+    }
+    echo '<details class="history-toggle"><summary class="link">History <span class="visually-hidden">of this request</span>(' . count($events) . ')</summary>';
+    render_timeline($events, 'Request history', true);
+    echo '</details>';
+}
+
+/**
+ * Admin review: who the member is and how their earlier posts turned out
+ * (requirements 9, 11, 12 and 2). $history comes from member_history().
+ */
+function render_member_history(array $history, string $base, string $heading = 'Member history'): void
+{
+    $user = $history['user'];
+    if (!$user) {
+        return;
+    }
+    $ageDays = (int) floor((time() - (int) strtotime((string) $user['created_at'])) / 86400);
+    echo '<section class="info-panel review-panel" aria-labelledby="history-title">';
+    echo '<div class="info-panel__head"><p class="eyebrow">' . e($heading) . '</p><h2 id="history-title">' . e((string) $user['full_name']) . '</h2></div>';
+    echo '<div class="badge-row">' . status_badge((string) $user['account_status'], $base);
+    echo $user['email_verified_at'] ? status_badge('email_verified', $base) : status_badge('email_unverified', $base);
+    if ($ageDays < 7) {
+        echo status_badge('new_account', $base);
+    }
+    echo '</div>';
+    echo '<dl class="detail-list">';
+    echo '<dt>Member since</dt><dd>' . time_tag((string) $user['created_at'], true) . '</dd>';
+    echo '<dt>Zone</dt><dd>' . e($user['zone'] ? zone_label((string) $user['zone']) : 'Not given') . '</dd>';
+    echo '<dt>Incident reports</dt><dd>' . e(history_counts($history['incidents'], ['verified' => 'verified', 'resolved' => 'resolved', 'rejected' => 'rejected', 'reported' => 'waiting'])) . '</dd>';
+    echo '<dt>Help requests</dt><dd>' . e(history_counts($history['help'], ['resolved' => 'resolved', 'in_progress' => 'in progress', 'declined' => 'declined', 'pending' => 'waiting'])) . '</dd>';
+    echo '<dt>Donation offers</dt><dd>' . e(history_counts($history['offers'], ['delivered' => 'delivered', 'accepted' => 'accepted', 'declined' => 'declined', 'pending' => 'waiting'])) . '</dd>';
+    echo '<dt>Items shared</dt><dd>' . (int) $history['items'] . ' listed · ' . (int) $history['handovers'] . ' handovers completed</dd>';
+    echo '</dl>';
+    if ($history['recent']) {
+        echo '<h3 class="review-panel__subhead">Recent activity</h3>';
+        $events = array_map(static fn (array $log): array => [
+            'label' => (string) $log['action'],
+            'detail' => (string) ($log['details'] ?? ''),
+            'at' => (string) $log['created_at'],
+            'tone' => 'muted',
+        ], array_reverse($history['recent']));
+        render_timeline($events, 'Recent activity of ' . $user['full_name'], true);
+    }
+    echo '</section>';
+}
+
+/**
+ * Review criteria with their result in words and an icon (never colour alone).
+ * Each check: [label, state 'pass' | 'warn' | 'info', detail].
+ */
+function render_review_checklist(array $checks, string $base, string $title = 'Checks before you decide'): void
+{
+    $icons = ['pass' => 'circle-check', 'warn' => 'triangle-alert', 'info' => 'circle-alert'];
+    $words = ['pass' => 'OK', 'warn' => 'Check this', 'info' => 'Note'];
+    echo '<section class="info-panel review-panel" aria-labelledby="checks-title">';
+    echo '<div class="info-panel__head"><p class="eyebrow">Review criteria</p><h2 id="checks-title">' . e($title) . '</h2></div>';
+    echo '<ul class="checklist">';
+    foreach ($checks as [$label, $state, $detail]) {
+        echo '<li class="checklist__item checklist__item--' . e($state) . '">' . icon_svg($base, $icons[$state] ?? 'circle-alert', 'icon checklist__icon');
+        echo '<div><p class="checklist__label"><span class="visually-hidden">' . e($words[$state] ?? '') . ': </span>' . e($label) . '</p>';
+        if ($detail !== '') {
+            echo '<p class="checklist__detail">' . e($detail) . '</p>';
+        }
+        echo '</div></li>';
+    }
+    echo '</ul></section>';
 }

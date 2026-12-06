@@ -31,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $code = create_otp($pendingId);
         $sent = send_otp_email($pending, $code);
+        log_activity($pendingId, $sent ? 'Asked for a new code' : 'Code email failed', 'account', $pendingId, mask_email((string) $pending['email']));
         redirect_done('verify-email.php', $sent ? 'resent' : 'delivery-failed');
     }
 
@@ -45,13 +46,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect_to('login.php');
         }
         login_user($user);
-        log_activity((int) $user['user_id'], 'Verified an email', 'admin', (int) $user['user_id'], mask_email($user['email']));
+        log_activity((int) $user['user_id'], 'Verified an email', 'account', (int) $user['user_id'], mask_email($user['email']));
         redirect_to($user['role'] === 'admin' ? 'admin/index.php' : 'member/home.php');
     }
     redirect_done('verify-email.php', $result === 'expired' ? 'expired' : 'invalid');
 }
 
 $masked = mask_email((string) $pending['email']);
+$codeLeft = otp_seconds_left($pendingId);
+$resendLeft = resend_wait_seconds($pendingId);
 html_head('Verify your email · Circlo', 'Enter the 6-digit code we emailed you to finish setting up your Circlo account.', '');
 render_header_visitor('');
 ?>
@@ -73,7 +76,7 @@ render_header_visitor('');
     <div class="alert alert--success" role="status" data-flash="resent" hidden><?= success_icon() ?><p><strong>A new code is on its way.</strong> Use the newest email. Older codes no longer work.</p></div>
     <div class="alert alert--error" role="alert" data-flash="delivery-failed" hidden>
       <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v5M10 14h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-      <p><strong>The code could not be delivered.</strong> Please check the local mail configuration or try resending later.</p>
+      <p><strong>We couldn't send the email.</strong> Wait a minute, then resend the code. If it keeps failing, contact the Circlo admin.</p>
     </div>
     <div class="alert alert--error" role="alert" data-flash="invalid" hidden>
       <svg class="alert__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v5M10 14h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -95,7 +98,11 @@ render_header_visitor('');
           <input class="field__input otp__digit" type="text" id="otp-5" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Digit 5 of 6" aria-describedby="otp-help otp-error">
           <input class="field__input otp__digit" type="text" id="otp-6" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Digit 6 of 6" aria-describedby="otp-help otp-error">
         </div>
-        <p class="field__help" id="otp-help">The code expires in 10 minutes. You can paste it.</p>
+        <?php if ($codeLeft > 0): ?>
+          <p class="field__help" id="otp-help" data-otp-expiry-help><?= icon_svg('', 'clock', 'icon icon--sm') ?> The code expires in <span class="otp__timer" data-otp-expiry data-seconds-left="<?= $codeLeft ?>"><?= e(sprintf('%d:%02d', intdiv($codeLeft, 60), $codeLeft % 60)) ?></span>. You can paste it.</p>
+        <?php else: ?>
+          <p class="field__help field__help--warning" id="otp-help">This code has expired. Send a new one below.</p>
+        <?php endif; ?>
         <p class="field__error" id="otp-error" hidden>
           <svg class="field__error-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v5M10 14h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           <span class="field__error-text"></span>
@@ -104,7 +111,7 @@ render_header_visitor('');
       <input type="hidden" name="otp" value="" data-otp-value>
       <button class="btn btn--primary" type="submit" data-loading-label="Checking…" data-done-label="Opening Circlo…">Verify email</button>
     </form>
-    <form class="otp__resend" action="verify-email.php" method="post" data-otp-resend data-resend-wait="60">
+    <form class="otp__resend" action="verify-email.php" method="post" data-otp-resend data-resend-wait="60" data-resend-left="<?= (int) $resendLeft ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="resend">
       <span>Didn't get it?</span>

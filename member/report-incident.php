@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
-require_login();
+require_member();
 $user = current_user();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -139,7 +139,7 @@ render_header_member('member', 'disaster');
     <div class="field">
       <label class="field__label" for="photo">Photo</label>
       <input class="field__input" type="file" id="photo" name="photo" accept="image/jpeg,image/png">
-      <p class="field__help">Optional. A JPG or PNG photo, up to 5 MB.</p>
+      <p class="field__help">A JPG or PNG photo, up to 5 MB.</p>
       <?php error_block('photo-error', 'photo'); ?>
     </div>
     <div class="form__actions">

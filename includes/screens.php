@@ -88,21 +88,78 @@ function render_disaster_screen(string $base, string $self, bool $member): void
     }
     $report = $member ? 'report-incident.php' : 'login.php?next=' . rawurlencode('member/report-incident.php');
     $ask = $member ? 'ask-for-help.php' : 'login.php?next=' . rawurlencode('member/ask-for-help.php');
+    // Admins see this page read-only: no report, ask or offer buttons, only links to their review queues.
+    $viewer = current_user();
+    $isAdmin = $viewer !== null && $viewer['role'] === 'admin';
     ?>
     <main id="main" class="page"><div class="container">
-      <div class="page-head page-head--split">
-        <div class="page-head__text">
-          <p class="eyebrow eyebrow--needs">Disaster help</p>
-          <h1>Disaster help</h1>
-          <p class="lead"><?= $member
+      <div class="page-head">
+        <p class="eyebrow eyebrow--needs">Disaster help</p>
+        <h1>Disaster help</h1>
+        <p class="lead"><?= $isAdmin
+          ? 'What members see on Disaster help. Reports and requests are reviewed in the admin area.'
+          : ($member
             ? 'See what families nearby need, or tell neighbors what happened.'
-            : 'See what families nearby need after a disaster, and log in to offer what you can.' ?></p>
-        </div>
-        <div class="page-head__actions">
-          <a class="btn btn--amber" href="<?= e($report) ?>">Report incident</a>
-          <a class="btn btn--secondary" href="<?= e($ask) ?>">Ask for help</a>
-        </div>
+            : 'See what families nearby need after a disaster, and log in to offer what you can.') ?></p>
       </div>
+      <?php if ($isAdmin): ?>
+      <section class="panel panel--needs help-panel" aria-labelledby="get-help-title">
+        <div class="help-panel__head">
+          <p class="eyebrow eyebrow--needs">Admin</p>
+          <h2 id="get-help-title">Review what members sent</h2>
+          <p class="lead">Members report incidents and ask for help here. You check them in the admin area.</p>
+        </div>
+        <ul class="action-list help-panel__actions">
+          <li>
+            <a class="action-list__link action-list__link--needs" href="<?= e($base) ?>admin/incidents.php">
+              <?= icon_svg($base, 'flag', 'icon action-list__icon') ?>
+              <span class="action-list__text">
+                <span class="action-list__title">Review incidents</span>
+                <span class="action-list__desc">Check new reports before they are shared.</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="action-list__link action-list__link--needs" href="<?= e($base) ?>admin/assistance.php">
+              <?= icon_svg($base, 'life-buoy', 'icon action-list__icon') ?>
+              <span class="action-list__text">
+                <span class="action-list__title">Review help requests</span>
+                <span class="action-list__desc">Approve, resolve or decline what families asked for.</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+      <?php else: ?>
+      <section class="panel panel--needs help-panel" aria-labelledby="get-help-title">
+        <div class="help-panel__head">
+          <p class="eyebrow eyebrow--needs">Get help</p>
+          <h2 id="get-help-title">Something happened, or do you need help?</h2>
+          <p class="lead">Tell admins and neighbors about an incident, or ask for what your family needs.<?= $member ? '' : ' You will be asked to log in first.' ?></p>
+        </div>
+        <ul class="action-list help-panel__actions">
+          <li>
+            <a class="action-list__link action-list__link--needs" href="<?= e($report) ?>">
+              <?= icon_svg($base, 'flag', 'icon action-list__icon') ?>
+              <span class="action-list__text">
+                <span class="action-list__title">Report an incident</span>
+                <span class="action-list__desc">A flood, fire, typhoon, earthquake or accident in your area. An admin checks it before it is shared.</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="action-list__link action-list__link--needs" href="<?= e($ask) ?>">
+              <?= icon_svg($base, 'life-buoy', 'icon action-list__icon') ?>
+              <span class="action-list__text">
+                <span class="action-list__title">Ask for help</span>
+                <span class="action-list__desc">Food, water, blankets, clothes or other things your family needs. Neighbors can offer what they have.</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+        <p class="help-panel__emergency"><?= icon_svg($base, 'triangle-alert', 'icon icon--sm') ?> <span><strong>In danger right now?</strong> Call 911 or your barangay first. Circlo is not an emergency response service.</span></p>
+      </section>
+      <?php endif; ?>
       <nav class="tabs" aria-label="Disaster help sections">
         <ul class="tabs__list">
           <li><a class="tabs__link" href="<?= e($self) ?>"<?= $view === 'needs' ? ' aria-current="page"' : '' ?>>Help requests</a></li>
@@ -185,8 +242,7 @@ function render_disaster_screen(string $base, string $self, bool $member): void
       </div>
       <ul class="grid-needs" id="needs-list" data-sort="urgency" aria-labelledby="needs-title" data-filter-list data-filter-noun="need">
         <?php
-          $viewer = current_user();
-          $offeredIds = $viewer ? open_offer_need_ids((int) $viewer['user_id']) : [];
+          $offeredIds = $viewer && !$isAdmin ? open_offer_need_ids((int) $viewer['user_id']) : [];
           $activity = $member ? 'donations-reports.php' : 'member/donations-reports.php';
         ?>
         <?php foreach ($rows as $need): ?>
@@ -196,7 +252,7 @@ function render_disaster_screen(string $base, string $self, bool $member): void
                 : ($viewer
                     ? 'member/offer-donation.php?need=' . (int) $need['request_id']
                     : 'login.php?next=' . rawurlencode('member/offer-donation.php?need=' . (int) $need['request_id']));
-            render_need_card($need, $base, $offer, true, need_card_state($need, $viewer, $offeredIds), $activity);
+            render_need_card($need, $base, $offer, !$isAdmin, need_card_state($need, $viewer, $offeredIds), $activity);
           ?>
         <?php endforeach; ?>
       </ul>
@@ -208,7 +264,6 @@ function render_disaster_screen(string $base, string $self, bool $member): void
       </div>
       <?php render_pagination($self, $page['page'], $page['pages']); ?>
       <?php endif; ?>
-      <p class="section-note">Circlo is not an emergency response service. If someone is in danger, call your local emergency number first.</p>
     </div></main>
     <?php
 }

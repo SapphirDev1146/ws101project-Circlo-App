@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
-require_login();
+require_member();
 $user = current_user();
 $id = (int) ($_GET['id'] ?? $_POST['item_id'] ?? 0);
 $item = $id > 0 ? fetch_item($id) : null;

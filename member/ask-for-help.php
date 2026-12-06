@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
-require_login();
+require_member();
 $user = current_user();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

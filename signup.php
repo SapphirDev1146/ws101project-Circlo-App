@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['pending_user_id'] = $userId;
             $user = ['user_id' => $userId, 'email' => $email, 'full_name' => $name];
             $sent = send_otp_email($user, $code);
-            log_activity($userId, 'Created an account', 'admin', $userId, $email);
+            log_activity($userId, 'Created an account', 'account', $userId, $email);
             redirect_done('verify-email.php', $sent ? 'sent' : 'delivery-failed');
         }
     }
@@ -98,13 +98,19 @@ render_header_visitor('');
       </div>
       <div class="field">
         <label class="field__label" for="password">Password (required)</label>
-        <input class="field__input" type="password" id="password" name="password" required minlength="8" autocomplete="new-password" aria-describedby="password-help password-error" data-error-required="Create a password." data-error-minlength="Use at least 8 characters.">
+        <div class="password-field">
+          <input class="field__input" type="password" id="password" name="password" required minlength="8" autocomplete="new-password" aria-describedby="password-help password-error" data-error-required="Create a password." data-error-minlength="Use at least 8 characters.">
+          <?= password_toggle('', 'password') ?>
+        </div>
         <p class="field__help" id="password-help">Use at least 8 characters.</p>
         <?php error_block('password-error', 'password'); ?>
       </div>
       <div class="field">
         <label class="field__label" for="password-confirm">Confirm password (required)</label>
-        <input class="field__input" type="password" id="password-confirm" name="password_confirm" required autocomplete="new-password" data-match="password" aria-describedby="password-confirm-error" data-error-required="Type your password again." data-error-match="The passwords don't match.">
+        <div class="password-field">
+          <input class="field__input" type="password" id="password-confirm" name="password_confirm" required autocomplete="new-password" data-match="password" aria-describedby="password-confirm-error" data-error-required="Type your password again." data-error-match="The passwords don't match.">
+          <?= password_toggle('', 'password-confirm') ?>
+        </div>
         <?php error_block('password-confirm-error', 'password_confirm'); ?>
       </div>
       <button class="btn btn--primary" type="submit" data-loading-label="Creating account…">Create account</button>
@@ -112,4 +118,4 @@ render_header_visitor('');
     <p class="auth-card__switch">Already have an account? <a class="link" href="login.php">Log in</a></p>
   </section>
 </div></main>
-<?php render_footer(''); html_end(['js/form-validate.js']); ?>
+<?php render_footer(''); html_end(['js/form-validate.js', 'js/password-toggle.js']); ?>

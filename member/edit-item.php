@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
-require_login();
+require_member();
 $user = current_user();
 $id = (int) ($_GET['id'] ?? $_POST['item_id'] ?? 0);
 $item = $id > 0 ? fetch_item($id) : null;
@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $path = $photo ?: $item['image_path'];
         $stmt = db()->prepare(
-            'UPDATE items SET category_id = ?, title = ?, description = ?, listing_type = ?, quantity = ?, zone = ?, pickup_spot = ?, image_path = ?
+            'UPDATE items SET category_id = ?, title = ?, description = ?, listing_type = ?, quantity = ?, zone = ?, pickup_spot = ?, image_path = ?, verified_at = NULL
              WHERE item_id = ? AND owner_id = ? AND listing_status = \'available\''
         );
         $stmt->execute([

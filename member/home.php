@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
-require_login();
+require_member();
 $user = current_user();
 $uid = (int) $user['user_id'];
 
@@ -163,7 +163,7 @@ render_header_member('member', 'home');
                 <li class="attention-list__row">
                   <p class="attention-list__text">
                     <span><?= e($log['action']) ?><?= $log['details'] ? ': ' . e($log['details']) : '' ?></span>
-                    <span class="attention-list__meta"><?= e(format_date($log['created_at'], true)) ?></span>
+                    <span class="attention-list__meta"><?= time_tag((string) $log['created_at']) ?></span>
                   </p>
                 </li>
               <?php endforeach; ?>

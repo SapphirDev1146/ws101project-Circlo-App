@@ -196,8 +196,43 @@
 
   // A code was just sent (sign-up, resend) or nothing is stored yet: count
   // from now. Otherwise carry on from the stored time.
+  // When the server says how long is left (data-resend-left), trust it over
+  // the stored time: it knows when the newest code was really sent.
+  var serverLeft = resendForm ? parseInt(resendForm.getAttribute("data-resend-left"), 10) : NaN;
   var stored = readSentAt();
-  startCountdown(isShowing("sent") || isShowing("resent") || !stored ? Date.now() : stored);
+  if (!isNaN(serverLeft)) {
+    startCountdown(Date.now() - (wait - Math.max(0, Math.min(wait, serverLeft))) * 1000);
+  } else {
+    startCountdown(isShowing("sent") || isShowing("resent") || !stored ? Date.now() : stored);
+  }
+
+  // ---- How long the code still works ---------------------------------------
+  // <span data-otp-expiry data-seconds-left="600"> inside the help text. When
+  // it reaches zero the help says so and Resend is ready at once.
+  var expiry = document.querySelector("[data-otp-expiry]");
+  var expiryHelp = expiry && expiry.closest("[data-otp-expiry-help]");
+  if (expiry) {
+    var expiresAt = Date.now() + (parseInt(expiry.getAttribute("data-seconds-left"), 10) || 0) * 1000;
+    var expiryTick = function () {
+      var left = Math.ceil((expiresAt - Date.now()) / 1000);
+      if (left > 0) {
+        expiry.textContent = format(left);
+        return false;
+      }
+      if (expiryHelp) {
+        expiryHelp.textContent = "This code has expired. Send a new one below.";
+        expiryHelp.classList.add("field__help--warning");
+      }
+      if (announce) announce.textContent = "Your code has expired. You can send a new code now.";
+      startCountdown(Date.now() - wait * 1000);
+      return true;
+    };
+    if (!expiryTick()) {
+      var expiryTimer = window.setInterval(function () {
+        if (expiryTick()) window.clearInterval(expiryTimer);
+      }, 1000);
+    }
+  }
 
   if (resendForm) {
     resendForm.addEventListener("submit", function (event) {

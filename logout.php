@@ -5,6 +5,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect_to('index.php');
 }
 csrf_check();
+$leaving = current_user();
+if ($leaving) {
+    log_activity((int) $leaving['user_id'], 'Logged out', 'account', (int) $leaving['user_id'], null);
+}
 
 $_SESSION = [];
 if (ini_get('session.use_cookies')) {

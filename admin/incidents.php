@@ -55,7 +55,7 @@ begin_admin('incidents');
     <td class="table__primary" data-filter-text><?= e(incident_label((string) $row['incident_type'])) ?></td>
     <td><?= e(zone_label((string) $row['zone'])) ?></td>
     <td data-filter-text><?= e($row['full_name']) ?></td>
-    <td><?= e(format_date($row['created_at'], true)) ?></td>
+    <td><?= time_tag((string) $row['created_at']) ?></td>
     <td><?= status_badge((string) $row['status'], '../') ?></td>
     <td><a class="link" href="review-incident.php?id=<?= (int) $row['incident_id'] ?>">Review</a></td>
   </tr>

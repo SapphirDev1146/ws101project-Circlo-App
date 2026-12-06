@@ -15,6 +15,39 @@ If the `mysql` command cannot log in, import from the command line. It does not 
 
 `C:\xampp\php\php.exe database\import.php`
 
+## Upgrade an existing database (December 2026)
+
+If your `circlo_db` was made from an older `circlo.sql`, run the upgrade once. It keeps all data.
+
+`C:\xampp\php\php.exe database\upgrade.php`
+
+On a host without a command line, open phpMyAdmin, choose the database, open the SQL tab and paste `database/upgrade-2026-12.sql` (remove its `USE circlo_db;` line first).
+
+## Put it online (Railway)
+
+The project has a `Dockerfile` (PHP 8.4 with Apache), so Railway builds it as it is. On every start, `database/install.php` creates the tables if the database is empty. It never touches a database that already has them.
+
+1. Push the project to GitHub.
+2. In Railway: **New Project → Deploy from GitHub repo**, then pick the repository and branch.
+3. In the same project: **+ Create → Database → MySQL**.
+4. Open the app service → **Variables** and add `MYSQL_URL` with the value `${{MySQL.MYSQL_URL}}`. The app reads host, port, user, password and database name from it.
+5. App service → **Settings → Volumes**: add a volume with mount path `/var/www/html/uploads`, so photos survive a redeploy.
+6. App service → **Settings → Networking → Generate Domain**. If Railway asks for a port, use `8080`.
+7. Email: Railway blocks SMTP (Gmail) on the Trial and Hobby plans, so the sign-up code goes through Brevo's HTTPS API. Make a free Brevo account, verify your sender address (Senders, domains & IPs), create an API key (SMTP & API → API keys), then add the variables `CIRCLO_MAIL_BREVO_KEY` (the key) and `CIRCLO_MAIL_FROM` (the verified address).
+8. Sign up on the Railway domain and verify the email. Then add the variable `CIRCLO_ADMIN_EMAIL` with that address. Railway redeploys, and the deploy log says "that account is an admin". Log out and in again.
+
+The deploy logs show each start: "Created 12 tables" the first time, then "Tables already exist".
+
+## Put it online (InfinityFree)
+
+1. Upload the project into `htdocs` with the File Manager or FTP.
+2. Create a MySQL database in the control panel, then import `database/circlo.sql` in phpMyAdmin (remove the first two lines, `CREATE DATABASE` and `USE`, because the database already exists under another name).
+3. Copy `config/database.server.example.php` to `config/database.server.php` and fill in the host, name, user and password from the control panel.
+4. InfinityFree has no PHP `mail()`, so the sign-up code needs SMTP. Copy `config/mail.local.example.php` to `config/mail.local.php` and fill it in, for example with a Gmail address and an App password. Both `.local` / `.server` files are ignored by git, so passwords never reach GitHub.
+5. Sign up on the live site and check that the code arrives. If it doesn't, `logs/error.log` says why (for example a wrong SMTP password).
+
+Times are saved and shown in Asia/Manila (`config/app.php`). The app sets the same timezone in MySQL on every connection, so "5 minutes ago" is right even if the host's MySQL runs in another timezone.
+
 ## Make an admin account
 
 Sign up and verify the email, then run this in phpMyAdmin with that account's `user_id`:
@@ -54,4 +87,10 @@ On localhost, if PHP mail delivery is not configured, the verification code is c
 - Requests and handovers
 - Incident reports, assistance requests, and donation offers
 - Admin: users, categories, listings, incidents, assistance, donations, activity log, CSV download
+- Timelines: every item shows when it was posted and what happened since; every request keeps its status history; dates read "Just now", "5 hours ago", "Last week"
+- Item verification: owners ask an admin to check an item; approved items get a Verified badge, which an edit removes
+- Admin reviews: incidents, help requests and donation offers open on a review page with criteria checks, the member's history and related records; declines need a note the member can read
+- Donation offers need a photo of the item
+- Activity log: sign-ins and failed logins, filters by area, action and dates, paging, and flags for unusual activity
+- Sign-up: show/hide password, and a live countdown until the code expires
 - Passwords use `password_hash`. Queries that take user input use prepared statements. Pages escape output and check a CSRF token on every form.

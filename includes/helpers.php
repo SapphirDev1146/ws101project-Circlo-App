@@ -136,6 +136,17 @@ function require_login(): void
     exit;
 }
 
+// Member pages are for members only. An admin who opens one goes to the admin overview.
+function require_member(): void
+{
+    require_login();
+    $user = current_user();
+    if ($user !== null && $user['role'] === 'admin') {
+        header('Location: ' . page_prefix() . 'admin/index.php');
+        exit;
+    }
+}
+
 function require_admin(): void
 {
     require_login();
@@ -404,7 +415,7 @@ function upload_photo(array $file, string $folder): ?string
         $GLOBALS['circlo_upload_error'] = 'Use a JPG or PNG photo.';
         return null;
     }
-    if (!in_array($folder, ['items', 'incidents'], true)) {
+    if (!in_array($folder, ['items', 'incidents', 'donations'], true)) {
         $GLOBALS['circlo_upload_error'] = 'The photo could not be saved.';
         return null;
     }
@@ -529,9 +540,145 @@ function send_otp_email(array $user, string $code): bool
 
 function smtp_send(array $config, string $to, string $subject, string $body): bool
 {
-    $headers = 'From: ' . ($config['from_name'] ?? 'Circlo') . ' <' . ($config['from'] ?? 'circlo@localhost') . ">\r\n";
-    $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-    return @mail($to, $subject, $body, $headers);
+    if (trim((string) ($config['brevo_key'] ?? '')) !== '') {
+        return brevo_send($config, $to, $subject, $body);
+    }
+    if (trim((string) ($config['host'] ?? '')) === '') {
+        $headers = 'From: ' . ($config['from_name'] ?? 'Circlo') . ' <' . ($config['from'] ?? 'circlo@localhost') . ">\r\n";
+        $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
+        return @mail($to, $subject, $body, $headers);
+    }
+    try {
+        return smtp_deliver($config, $to, $subject, $body);
+    } catch (Throwable $error) {
+        log_error('SMTP: ' . $error->getMessage());
+        return false;
+    }
+}
+
+/**
+ * Sends through Brevo's HTTPS email API, for hosts that block SMTP ports.
+ * The sender ('from') must be a sender verified in the Brevo account.
+ */
+function brevo_send(array $config, string $to, string $subject, string $body): bool
+{
+    $from = (string) ($config['from'] ?? '');
+    if (!valid_email($to) || !valid_email($from)) {
+        log_error('Brevo: the To or From address is not valid. Set CIRCLO_MAIL_FROM to your verified sender.');
+        return false;
+    }
+    $payload = json_encode([
+        'sender' => ['name' => (string) ($config['from_name'] ?? 'Circlo'), 'email' => $from],
+        'to' => [['email' => $to]],
+        'subject' => $subject,
+        'textContent' => $body,
+    ]);
+    $context = stream_context_create(['http' => [
+        'method' => 'POST',
+        'header' => "Content-Type: application/json
+Accept: application/json
+api-key: " . trim((string) $config['brevo_key']) . "
+",
+        'content' => $payload,
+        'timeout' => 15,
+        'ignore_errors' => true,
+    ]]);
+    $url = (string) ($config['brevo_url'] ?? 'https://api.brevo.com/v3/smtp/email');
+    $response = @file_get_contents($url, false, $context);
+    $headers = function_exists('http_get_last_response_headers') ? (http_get_last_response_headers() ?? []) : ($http_response_header ?? []);
+    $status = preg_match('#^HTTP/\S+\s+(\d{3})#', (string) ($headers[0] ?? ''), $m) ? (int) $m[1] : 0;
+    if ($status >= 200 && $status < 300) {
+        return true;
+    }
+    log_error('Brevo: HTTP ' . $status . ' ' . substr((string) $response, 0, 300));
+    return false;
+}
+
+/**
+ * A small SMTP client (STARTTLS on 587 or SSL on 465, AUTH LOGIN), so the
+ * site can send codes from hosts without mail(), such as InfinityFree.
+ */
+function smtp_deliver(array $config, string $to, string $subject, string $body): bool
+{
+    $host = (string) $config['host'];
+    $port = (int) ($config['port'] ?? 587);
+    $encryption = strtolower((string) ($config['encryption'] ?? 'tls'));
+    $fromAddress = (string) ($config['from'] ?? '');
+    $fromName = (string) ($config['from_name'] ?? 'Circlo');
+    if (!valid_email($to) || !valid_email($fromAddress)) {
+        throw new RuntimeException('Invalid sender or recipient address.');
+    }
+
+    $remote = ($encryption === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . $port;
+    $context = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => $host]]);
+    $socket = @stream_socket_client($remote, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $context);
+    if (!$socket) {
+        throw new RuntimeException("Could not connect to {$host}:{$port} ({$errstr}).");
+    }
+    stream_set_timeout($socket, 15);
+
+    $read = static function () use ($socket): array {
+        $text = '';
+        while (($line = fgets($socket, 515)) !== false) {
+            $text .= $line;
+            if (strlen($line) < 4 || $line[3] === ' ') {
+                break;
+            }
+        }
+        return [(int) substr($text, 0, 3), $text];
+    };
+    // $label is what goes in the error log, so credentials never do.
+    $send = static function (string $command, array $expect, string $label = '') use ($socket, $read): void {
+        fwrite($socket, $command . "\r\n");
+        [$code, $text] = $read();
+        if (!in_array($code, $expect, true)) {
+            throw new RuntimeException('SMTP answered ' . $code . ' to ' . ($label !== '' ? $label : $command) . ': ' . trim($text));
+        }
+    };
+
+    try {
+        [$code, $greeting] = $read();
+        if ($code !== 220) {
+            throw new RuntimeException('SMTP greeting failed: ' . trim($greeting));
+        }
+        $name = preg_replace('/[^A-Za-z0-9.-]/', '', (string) ($_SERVER['SERVER_NAME'] ?? 'localhost')) ?: 'localhost';
+        $send('EHLO ' . $name, [250]);
+        if ($encryption === 'tls') {
+            $send('STARTTLS', [220]);
+            if (!stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)) {
+                throw new RuntimeException('Could not start TLS.');
+            }
+            $send('EHLO ' . $name, [250]);
+        }
+        if ((string) ($config['username'] ?? '') !== '') {
+            $send('AUTH LOGIN', [334]);
+            $send(base64_encode((string) $config['username']), [334], 'username');
+            $send(base64_encode((string) ($config['password'] ?? '')), [235], 'password');
+        }
+        $send('MAIL FROM:<' . $fromAddress . '>', [250]);
+        $send('RCPT TO:<' . $to . '>', [250, 251], 'RCPT TO');
+        $send('DATA', [354]);
+
+        $domain = explode('@', $fromAddress)[1] ?? 'circlo';
+        $headers = [
+            'Date: ' . date('r'),
+            'From: =?UTF-8?B?' . base64_encode($fromName) . '?= <' . $fromAddress . '>',
+            'To: <' . $to . '>',
+            'Subject: =?UTF-8?B?' . base64_encode($subject) . '?=',
+            'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . $domain . '>',
+            'MIME-Version: 1.0',
+            'Content-Type: text/plain; charset=UTF-8',
+            'Content-Transfer-Encoding: 8bit',
+        ];
+        $lines = preg_split("/\r\n|\n|\r/", $body) ?: [];
+        // Dot-stuffing: a line that starts with "." gets a second one.
+        $lines = array_map(static fn (string $line): string => str_starts_with($line, '.') ? '.' . $line : $line, $lines);
+        $send(implode("\r\n", $headers) . "\r\n\r\n" . implode("\r\n", $lines) . "\r\n.", [250], 'message');
+        fwrite($socket, "QUIT\r\n");
+        return true;
+    } finally {
+        fclose($socket);
+    }
 }
 
 function check_otp(int $userId, string $code): string
@@ -596,17 +743,31 @@ function check_otp(int $userId, string $code): string
 
 function resend_wait_seconds(int $userId): int
 {
+    // MySQL does the maths, so a PHP/MySQL clock difference can't skew it.
     $stmt = db()->prepare(
-        'SELECT sent_at FROM email_verifications
+        'SELECT TIMESTAMPDIFF(SECOND, sent_at, NOW()) FROM email_verifications
          WHERE user_id = ? ORDER BY sent_at DESC, verification_id DESC LIMIT 1'
     );
     $stmt->execute([$userId]);
-    $sent = $stmt->fetchColumn();
-    if (!$sent) {
+    $elapsed = $stmt->fetchColumn();
+    if ($elapsed === false || $elapsed === null) {
         return 0;
     }
-    $elapsed = time() - strtotime((string) $sent);
+    $elapsed = max(0, (int) $elapsed);
     return $elapsed < 60 ? 60 - $elapsed : 0;
+}
+
+/** Seconds until the newest unused code stops working (0 if none works). */
+function otp_seconds_left(int $userId): int
+{
+    $stmt = db()->prepare(
+        'SELECT TIMESTAMPDIFF(SECOND, NOW(), expires_at) FROM email_verifications
+         WHERE user_id = ? AND used_at IS NULL AND attempts < 5
+         ORDER BY sent_at DESC, verification_id DESC LIMIT 1'
+    );
+    $stmt->execute([$userId]);
+    $left = $stmt->fetchColumn();
+    return $left === false || $left === null ? 0 : max(0, (int) $left);
 }
 
 function login_user(array $user): void
@@ -631,18 +792,21 @@ function login_attempts_limited(): bool
     return (int) $stmt->fetchColumn() >= 10;
 }
 
-function record_login_failure(): void
+function record_login_failure(string $email = ''): void
 {
     $stmt = db()->prepare(
         "INSERT INTO activity_logs (actor_id, action, entity_type, entity_id, details, ip_address)
-         VALUES (NULL, 'Failed login', 'admin', NULL, 'Credentials rejected', ?)"
+         VALUES (NULL, 'Failed login', 'account', NULL, ?, ?)"
     );
-    $stmt->execute([clean_text((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 45)]);
+    $stmt->execute([
+        $email !== '' && valid_email($email) ? 'Wrong email or password for ' . mask_email($email) : 'Credentials rejected',
+        clean_text((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 45),
+    ]);
 }
 
 function log_activity(?int $actorId, string $action, string $entityType, ?int $entityId, ?string $details): void
 {
-    $allowed = ['items', 'requests', 'incidents', 'donations', 'admin'];
+    $allowed = ['items', 'requests', 'incidents', 'donations', 'admin', 'account', 'verifications'];
     if (!in_array($entityType, $allowed, true)) {
         $entityType = 'admin';
     }
@@ -669,7 +833,7 @@ function log_activity(?int $actorId, string $action, string $entityType, ?int $e
 
 function urgency_order_sql(): string
 {
-    return "(status = 'resolved'), FIELD(urgency, 'high', 'medium', 'low'), created_at ASC";
+    return "(status IN ('resolved', 'declined')), FIELD(urgency, 'high', 'medium', 'low'), created_at ASC";
 }
 
 function category_icon(string $slug): string
@@ -705,6 +869,11 @@ function status_badge(string $status, string $base = ''): string
         'resolved' => ['success', 'circle-check', 'Resolved'],
         'in_progress' => ['warning', 'clock', 'In progress'],
         'delivered' => ['success', 'truck', 'Delivered'],
+        'approved' => ['success', 'shield-check', 'Approved'],
+        'item_verified' => ['success', 'shield-check', 'Verified item'],
+        'email_verified' => ['success', 'check', 'Email verified'],
+        'email_unverified' => ['warning', 'circle-alert', 'Email not verified'],
+        'new_account' => ['warning', 'clock', 'New account'],
         'active' => ['success', 'circle-check', 'Active'],
         'deactivated' => ['danger', 'circle-x', 'Deactivated'],
         'high' => ['danger', 'triangle-alert', 'High urgency'],
@@ -843,12 +1012,20 @@ function decide_item_request(int $requestId, string $decision, int $actorId): st
                 return 'This item is no longer available, so the request cannot be accepted.';
             }
             $pdo->prepare("UPDATE item_requests SET status = 'accepted' WHERE request_id = ?")->execute([$requestId]);
+            record_request_event($requestId, 'accepted', $actorId);
             $pdo->prepare("UPDATE items SET listing_status = 'reserved' WHERE item_id = ?")->execute([(int) $row['item_id']]);
+            $others = $pdo->prepare("SELECT request_id FROM item_requests WHERE item_id = ? AND status = 'pending' AND request_id <> ? FOR UPDATE");
+            $others->execute([(int) $row['item_id'], $requestId]);
+            $otherIds = array_map('intval', $others->fetchAll(PDO::FETCH_COLUMN));
             $pdo->prepare("UPDATE item_requests SET status = 'declined' WHERE item_id = ? AND status = 'pending' AND request_id <> ?")
                 ->execute([(int) $row['item_id'], $requestId]);
+            foreach ($otherIds as $otherId) {
+                record_request_event($otherId, 'declined', $actorId, 'The owner gave the item to someone else.');
+            }
             log_activity($actorId, 'Accepted a request', 'requests', $requestId, $row['title'] . ' for ' . $row['requester_name']);
         } else {
             $pdo->prepare("UPDATE item_requests SET status = 'declined' WHERE request_id = ?")->execute([$requestId]);
+            record_request_event($requestId, 'declined', $actorId);
             log_activity($actorId, 'Declined a request', 'requests', $requestId, $row['title']);
         }
         $pdo->commit();
@@ -885,6 +1062,7 @@ function cancel_item_request(int $requestId, int $actorId): string
             return 'Only a pending request can be cancelled.';
         }
         $pdo->prepare("UPDATE item_requests SET status = 'cancelled' WHERE request_id = ?")->execute([$requestId]);
+        record_request_event($requestId, 'cancelled', $actorId);
         $pdo->commit();
         log_activity($actorId, 'Cancelled a request', 'requests', $requestId, (string) $row['title']);
         return '';

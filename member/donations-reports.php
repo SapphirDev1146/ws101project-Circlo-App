@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
-require_login();
+require_member();
 $user = current_user();
 $uid = (int) $user['user_id'];
 
@@ -44,8 +44,8 @@ render_header_member('member', '');
         <tr>
           <td class="table__primary"><?= e(incident_label((string) $row['incident_type'])) ?></td>
           <td><?= e(zone_label((string) $row['zone'])) ?></td>
-          <td><?= e(format_date($row['created_at'], true)) ?></td>
-          <td><?= status_badge((string) $row['status'], '../') ?></td>
+          <td><?= time_tag((string) $row['created_at']) ?></td>
+          <td><?= status_badge((string) $row['status'], '../') ?><?php if (!empty($row['review_note'])): ?><p class="table__note">Admin note: <?= e((string) $row['review_note']) ?></p><?php endif; ?></td>
         </tr>
       <?php endforeach; ?>
     </tbody>
@@ -59,8 +59,8 @@ render_header_member('member', '');
         <tr>
           <td class="table__primary"><?= e($row['need']) ?></td>
           <td><?= e(incident_label((string) $row['incident_type'])) ?></td>
-          <td><?= e(format_date($row['created_at'], true)) ?></td>
-          <td><?= status_badge((string) $row['status'], '../') ?></td>
+          <td><?= time_tag((string) $row['created_at']) ?></td>
+          <td><?= status_badge((string) $row['status'], '../') ?><?php if (!empty($row['review_note'])): ?><p class="table__note">Admin note: <?= e((string) $row['review_note']) ?></p><?php endif; ?></td>
         </tr>
       <?php endforeach; ?>
     </tbody>
@@ -74,8 +74,8 @@ render_header_member('member', '');
         <tr>
           <td class="table__primary"><?= (int) $row['quantity'] ?> <?= e($row['offer']) ?></td>
           <td><?= e($row['need']) ?></td>
-          <td><?= e(format_date($row['created_at'], true)) ?></td>
-          <td><?= status_badge((string) $row['status'], '../') ?></td>
+          <td><?= time_tag((string) $row['created_at']) ?></td>
+          <td><?= status_badge((string) $row['status'], '../') ?><?php if (!empty($row['review_note'])): ?><p class="table__note">Admin note: <?= e((string) $row['review_note']) ?></p><?php endif; ?></td>
         </tr>
       <?php endforeach; ?>
     </tbody>
